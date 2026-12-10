@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1229">
+<title>Rahel's Sky</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@500;700&family=Yeseva+One&display=swap">
+<style>
+  /* Layout: one screen. Words in the sky, two cherries on one stem in the middle, labradors running along the hill, buttons below. */
+  :root {
+    --night: #0a1229;
+    --hill: #0b1024;
+    --dusk: #7d3350;
+    --cherry: #b81f40;
+    --cherry-lit: #d0304f;
+    --cream: #fff0e2;
+    --cream-soft: #e6cfcd;
+    --display: "Yeseva One", "Palatino Linotype", Georgia, serif;
+    --body: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { height: 100%; background: var(--night); }
+  body {
+    margin: 0;
+    min-height: 100%;
+    display: grid;
+    background: var(--night);
+    color: var(--cream);
+    font: 500 1.0625rem/1.5 var(--body);
+  }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+
+  main {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template: "words" auto "stage" minmax(11rem, 1fr) "controls" auto / minmax(0, 1fr);
+    padding-block: 1.75rem 1.5rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .words {
+    grid-area: words;
+    min-height: 10.5rem;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: .75rem;
+    text-align: center;
+    text-shadow: 0 0 14px var(--night), 0 0 4px var(--night);
+  }
+  h1 {
+    margin: 0;
+    max-width: 24ch;
+    font: 400 clamp(2.2rem, 9.4vw, 3.9rem)/1.1 var(--display);
+    text-wrap: balance;
+  }
+  h1.note { max-width: 30ch; font-size: clamp(1.5rem, 6.2vw, 2.25rem); line-height: 1.25; }
+  #aside { margin: 0; max-width: 44ch; min-height: 1.5em; color: var(--cream-soft); text-wrap: balance; }
+
+  #stage { grid-area: stage; }
+
+  .controls { grid-area: controls; display: grid; justify-items: center; gap: .875rem; padding-top: 1.25rem; }
+  button {
+    font: 700 1.0625rem/1.2 var(--body);
+    color: var(--cream);
+    border-radius: 999px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+  #hug {
+    width: min(100%, 20rem);
+    min-height: 4.25rem;
+    padding: 1rem 2rem;
+    border: 0;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--cherry);
+    font: 400 1.375rem/1.2 var(--display);
+    box-shadow: 0 0 0 0 rgb(208 48 79 / .35), 0 0 2rem rgb(208 48 79 / .35);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform .25s, background-color .25s, box-shadow .5s;
+  }
+  @media (hover: hover) { #hug:hover { background: var(--cherry-lit); } }
+  /* Fills up while she holds. Full means the hug counts. */
+  #hug::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--cherry-lit);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  #hug.held::before { transform: scaleX(1); transition: transform var(--hold, 3s) linear; }
+  #hug.held {
+    background: #861530;
+    transform: scale(.96);
+    box-shadow: 0 0 0 .75rem rgb(208 48 79 / .28), 0 0 4rem rgb(208 48 79 / .7);
+  }
+  .hint { margin: 0; font-size: .9rem; line-height: 1.35; color: var(--cream-soft); text-align: center; }
+  [hidden] { display: none !important; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: .625rem; }
+  .quiet > :not(.row) { visibility: hidden; }
+  .quiet #dogBtn { display: none; }
+  .soft {
+    min-height: 3rem;
+    padding: .75rem 1.5rem;
+    border: 1px solid rgb(255 240 226 / .35);
+    background: rgb(10 18 41 / .5);
+  }
+  .soft:hover { border-color: var(--cream); }
+  .soft.small { min-height: 2.75rem; padding: .5rem 1.125rem; font-size: .95rem; }
+  /* A soft dot on the dog button when the dog is sulking. */
+  #dogBtn.needs::after {
+    content: "";
+    display: inline-block;
+    width: .5rem; height: .5rem;
+    margin-left: .5rem;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: #ff6b7d;
+    box-shadow: 0 0 .5rem #ff6b7d;
+  }
+
+  /* ---------- Dog mode ---------- */
+  .pettable { touch-action: none; }
+  .dog-actions { display: grid; justify-items: center; gap: .75rem; width: 100%; }
+  .pill {
+    min-height: 3.25rem;
+    padding: .75rem 1.625rem;
+    border: 0;
+    background: var(--cherry);
+    font: 400 1.2rem/1.2 var(--display);
+    box-shadow: 0 0 1.5rem rgb(208 48 79 / .35);
+    transition: background-color .25s, transform .15s;
+  }
+  @media (hover: hover) { .pill:hover { background: var(--cherry-lit); } }
+  .pill:active { transform: scale(.96); }
+  .meters { display: flex; gap: 1.25rem; width: min(100%, 22rem); }
+  .meter { flex: 1; display: grid; gap: .3rem; font-size: .85rem; line-height: 1.2; color: var(--cream-soft); }
+  .meter i { display: block; height: .5rem; border-radius: 999px; background: rgb(255 240 226 / .14); overflow: hidden; }
+  .meter b { display: block; height: 100%; border-radius: inherit; background: #ff8f96; transform-origin: left; transition: transform .4s; }
+  .meter.food b { background: #f2c27e; }
+  .naming { display: grid; justify-items: center; gap: .75rem; width: min(100%, 20rem); }
+  .naming .ask { font: 400 1.3rem/1.2 var(--display); }
+  .naming input[type="text"] {
+    width: 100%;
+    min-height: 3rem;
+    padding: .5rem 1rem;
+    border: 1px solid rgb(255 240 226 / .35);
+    border-radius: 999px;
+    background: rgb(10 18 41 / .6);
+    color: var(--cream);
+    font: 700 1.125rem/1.2 var(--body);
+    text-align: center;
+  }
+  .naming input[type="text"]::placeholder { color: rgb(230 207 205 / .55); }
+  .naming input:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+  .coats { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .coats legend { margin: 0 auto .4rem; padding: 0; font-size: .9rem; color: var(--cream-soft); }
+  .swatches { display: flex; justify-content: center; gap: .875rem; }
+  .coat { position: relative; cursor: pointer; }
+  .coat input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .coat span {
+    display: block;
+    width: 2.75rem; height: 2.75rem;
+    border-radius: 50%;
+    background: var(--c);
+    border: 3px solid transparent;
+    box-shadow: 0 0 0 1px rgb(255 240 226 / .35);
+  }
+  .coat input:checked + span { border-color: var(--cream); box-shadow: 0 0 1rem rgb(255 240 226 / .35); }
+  .coat input:focus-visible + span { outline: 3px solid var(--cream); outline-offset: 3px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* A phone held sideways: words and buttons on the left, cherries on the right. */
+  @media (max-height: 560px) and (min-width: 600px) {
+    main {
+      grid-template: "words stage" 1fr "controls stage" auto / minmax(0, 1.15fr) minmax(0, 1fr);
+      column-gap: 1.5rem;
+      padding-block: 1rem;
+    }
+    .words { min-height: 5.5rem; gap: .375rem; }
+    .controls { gap: .5rem; padding-top: .5rem; }
+    #hug { min-height: 3.25rem; padding-block: .75rem; }
+    .pill { min-height: 2.75rem; padding-block: .5rem; }
+    .dog-actions, .naming { gap: .5rem; }
+    h1 { font-size: 2.2rem; }
+    h1.note { font-size: 1.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #hug { transition: none; }
+    #hug.held { transform: none; }
+    .pill, .meter b { transition: none; }
+    .pill:active { transform: none; }
+  }
+</style>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<main lang="id">
+  <section class="words" aria-live="polite">
+    <h1 id="say">Sini, Rahel.</h1>
+    <p id="aside">Hari ini berat? Tahan tombolnya.</p>
+  </section>
+  <div id="stage"></div>
+  <div class="controls" id="home">
+    <button id="hug" type="button">Tahan buat dipeluk</button>
+    <p class="hint">Tahan 3 detik, lepas, dan dapat satu bintang.</p>
+    <div class="row">
+      <button id="breathe" class="soft" type="button">Napas bareng aku</button>
+      <button id="dogBtn" class="soft" type="button">Main sama anjing</button>
+    </div>
+    <p class="hint">Lagi stres? Napas satu menit, atau elus-elus anjing.</p>
+  </div>
+  <div class="controls" id="dogPanel" hidden>
+    <div class="dog-actions" id="dogActions">
+      <div class="meters">
+        <div class="meter">
+          <span id="loveLabel">Disayang</span>
+          <i role="meter" id="loveMeter" aria-labelledby="loveLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><b id="loveBar"></b></i>
+        </div>
+        <div class="meter food">
+          <span id="foodLabel">Kenyang</span>
+          <i role="meter" id="foodMeter" aria-labelledby="foodLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><b id="foodBar"></b></i>
+        </div>
+      </div>
+      <div class="row">
+        <button id="pet" class="pill" type="button">Elus</button>
+        <button id="treat" class="pill" type="button">Kasih camilan</button>
+      </div>
+      <p class="hint">Usap kepalanya pakai jari. Tap hidungnya buat boop.</p>
+      <div class="row">
+        <button id="rename" class="soft small" type="button">Ganti nama</button>
+        <button id="leave" class="soft small" type="button">Balik ke langit</button>
+      </div>
+    </div>
+    <form class="naming" id="naming" hidden>
+      <label class="ask" for="dogName">Siapa namanya?</label>
+      <input id="dogName" type="text" maxlength="16" autocomplete="off" placeholder="Mochi" enterkeyhint="done">
+      <fieldset class="coats">
+        <legend>Warna bulunya</legend>
+        <div class="swatches">
+        <label class="coat"><input type="radio" name="coat" value="yellow"><span style="--c:#f2c27e"></span><b class="vh">Krem</b></label>
+        <label class="coat"><input type="radio" name="coat" value="choc"><span style="--c:#9a5b3f"></span><b class="vh">Cokelat</b></label>
+        <label class="coat"><input type="radio" name="coat" value="black"><span style="--c:#3d3a56"></span><b class="vh">Hitam</b></label>
+        </div>
+      </fieldset>
+      <div class="row">
+        <button class="pill" type="submit">Simpan</button>
+        <button class="soft" id="cancelName" type="button">Batal</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<script>
+/* ============================================================
+   THE MESSAGES. Change, add or delete any line you like.
+   Keep each one inside "double quotes" with a comma after it.
+   ============================================================ */
+
+// After a normal hug
+const HUGS = [
+  "Hai. Aku sayang kamu.",
+  "Aku bangga sama kamu, Rahel.",
+  "Kamu udah banyak berusaha. Aku lihat kok.",
+  "Capek itu wajar.",
+  "Satu-satu aja. Sisanya bisa nanti.",
+  "Nggak harus beres semua hari ini.",
+  "Minum air dulu, terus balik lagi ke sini.",
+  "Makan dulu. Keripik juga boleh.",
+  "Telepon aku. Nggak harus ada yang penting.",
+  "Mau ngeluh sepanjang apa pun, aku dengerin.",
+  "Peluk aslinya lebih enak. Minta aja.",
+  "Nggak ngapa-ngapain dulu juga boleh.",
+  "Harinya jelek. Kamunya nggak.",
+  "Aku di pihak kamu.",
+  "Kamu orang favoritku.",
+  "Jangan terlalu keras sama diri sendiri, ya.",
+  "Aku beruntung punya kamu.",
+  "Pelan-pelan aja. Aku nggak ke mana-mana.",
+  "Yang ini juga bakal lewat.",
+  "Kalau ini udah kelar, kita jajan.",
+];
+
+// After a long hug (8 seconds or more)
+const LONG_HUGS = [
+  "Nah, itu baru peluk.",
+  "Aku juga butuh itu.",
+  "Separah itu, ya? Telepon aku.",
+  "Kalau mau lagi, aku masih di sini.",
+];
+
+// While she's still holding: [seconds, message]
+const HOLDING = [
+  [0.4, "Sini, aku peluk."],
+  [4, "Nggak usah buru-buru."],
+  [10, "Santai aja."],
+  [18, "Tanganku kesemutan. Nggak apa-apa."],
+];
+
+// One line for each of the six breaths
+const BREATHS = [
+  "Pelan-pelan aja.",
+  "Turunin bahunya.",
+  "Rahangnya dilemesin.",
+  "Nggak ada yang harus diberesin sekarang.",
+  "Bagus, lanjut.",
+  "Terakhir.",
+];
+
+/* ---------- The dog. "{name}" turns into the name she gives it. ---------- */
+
+// Minutes, starting from fully happy, before the dog starts to sulk
+const DOG_LONELY_MINUTES = 4; // with no petting
+const DOG_HUNGRY_MINUTES = 8; // with no treats
+
+// When she comes to play
+const DOG_HELLO = [
+  "{name} lari nyamperin kamu.",
+  "{name} udah nungguin dari tadi.",
+  "Ekor {name} langsung goyang.",
+];
+
+// While she pets it
+const DOG_PETS = [
+  "{name} merem keenakan.",
+  "Ekornya nggak bisa berhenti.",
+  "{name} nyender ke tanganmu.",
+  "Bulunya lembut banget.",
+  "{name} sayang kamu.",
+  "Dikit lagi, katanya.",
+  "Kepalanya anget.",
+];
+
+// When she taps its nose
+const DOG_BOOPS = [
+  "Boop!",
+  "Hidungnya dingin.",
+  "{name} bersin. Lucu.",
+  "Boop. {name} kaget.",
+];
+
+// When it catches a treat
+const DOG_TREATS = [
+  "Hap! Ketangkep.",
+  "Nyam. Habis sedetik.",
+  "Kriuk, kriuk.",
+  "{name} jilat-jilat bibir.",
+  "Enak, katanya.",
+];
+
+// When it's already full
+const DOG_FULL = [
+  "{name} udah kenyang.",
+  "Perutnya udah bulat.",
+];
+
+// When it starts to sulk
+const DOG_ANGRY = [
+  "Hmph!",
+  "{name} buang muka.",
+  "{name} ngambek.",
+  "Grrr... tapi pelan.",
+];
+
+// When it forgives her
+const DOG_FORGIVE = [
+  "Udah, {name} maafin kamu.",
+  "{name} lupa tadi ngambek.",
+  "Baikan! Ekornya muter-muter.",
+  "{name} nggak bisa marah lama-lama.",
+];
+
+// Little things it does while it's content
+const DOG_IDLE = [
+  "{name} nguap.",
+  "{name} lihatin bintang.",
+  "{name} nemenin kamu.",
+  "{name} garuk-garuk telinga.",
+  "{name} mikirin camilan.",
+  "{name} senyum sendiri.",
+];
+
+/* ============================================================
+   Everything below makes the page work.
+   ============================================================ */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("sky"), ctx = canvas.getContext("2d");
+  const sayEl = $("say"), asideEl = $("aside"), stage = $("stage"), hugBtn = $("hug"), breatheBtn = $("breathe");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const TAU = Math.PI * 2;
+
+  /* ---------- What the sky remembers on this device ---------- */
+  const KEY = "cherrys-sky";
+  const born = Date.now();
+  const saved = { hugs: 0, bags: {}, dog: { name: "", coat: "yellow", love: 1, lovedAt: born, food: 1, fedAt: born, sulkL: false, sulkH: false } };
+  try {
+    const old = JSON.parse(localStorage.getItem(KEY)) || {};
+    if (Number.isInteger(old.hugs) && old.hugs > 0) saved.hugs = old.hugs;
+    if (old.bags && typeof old.bags === "object") saved.bags = old.bags;
+    const d = old.dog, D = saved.dog;
+    if (d && typeof d === "object") {
+      if (typeof d.name === "string") D.name = d.name.trim().slice(0, 16);
+      if (["yellow", "choc", "black"].includes(d.coat)) D.coat = d.coat;
+      ["love", "food"].forEach((k) => { if (Number.isFinite(d[k])) D[k] = Math.max(0, Math.min(1, d[k])); });
+      ["lovedAt", "fedAt"].forEach((k) => { if (Number.isFinite(d[k]) && d[k] <= born) D[k] = d[k]; });
+      D.sulkL = d.sulkL === true;
+      D.sulkH = d.sulkH === true;
+    }
+  } catch (e) { /* storage is off; the page works without it */ }
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+
+  // Shuffled, so nothing repeats until every line has been seen.
+  function pick(name, list) {
+    let bag = Array.isArray(saved.bags[name]) ? saved.bags[name].filter((i) => Number.isInteger(i) && i >= 0 && i < list.length) : [];
+    if (!bag.length) {
+      bag = list.map((_, i) => i);
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+    }
+    const line = list[bag.pop()];
+    saved.bags[name] = bag;
+    return line;
+  }
+
+  function say(text, aside = "", note = false) {
+    sayEl.classList.toggle("note", note);
+    if (sayEl.textContent !== text) {
+      sayEl.textContent = text;
+      if (!motion.matches && sayEl.animate) {
+        sayEl.animate([{ opacity: 0.1, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "ease-out" });
+      }
+    }
+    asideEl.textContent = aside;
+  }
+
+  const starCount = (n) => n + " bintang";
+  if (saved.hugs) asideEl.textContent = "Udah ada " + starCount(saved.hugs) + " di langitmu. Mau nambah?";
+
+  /* ---------- Hugging ---------- */
+  const HUG_SECONDS = 3; // how long a hug takes to earn a star (the text under the button says 3 too)
+  hugBtn.style.setProperty("--hold", HUG_SECONDS + "s");
+  let holding = false, holdStart = 0, holdStep = -1, holdReady = false, hugUntil = 0, lastRelease = -1e4, pending = null;
+  let newborn = null;
+  const hearts = [];
+
+  function press() {
+    if (holding || breathing) return;
+    flush();
+    holding = true;
+    holdStep = -1;
+    holdReady = false;
+    holdStart = performance.now();
+    hugBtn.classList.add("held");
+  }
+  function release() {
+    if (!holding) return;
+    const now = performance.now(), held = now - holdStart;
+    holding = false;
+    lastRelease = now;
+    hugUntil = now + (held < HUG_SECONDS * 1000 ? 900 : 2600);
+    hugBtn.classList.remove("held");
+    // A quick tap waits for the cherries to reach each other.
+    pending = { held, timer: setTimeout(flush, Math.max(0, 420 - held)) };
+  }
+  function flush() {
+    if (!pending) return;
+    const held = pending.held / 1000;
+    clearTimeout(pending.timer);
+    pending = null;
+    if (held < HUG_SECONDS) {
+      say("Kok cepet banget?", "Tahan " + HUG_SECONDS + " detik biar jadi bintang.");
+      return;
+    }
+    saved.hugs++;
+    const line = held >= 8 ? pick("long", LONG_HUGS) : pick("hugs", HUGS);
+    persist();
+    say(line, saved.hugs === 1 ? "Pelukan tadi jadi bintang di langitmu." : "Sekarang ada " + starCount(saved.hugs) + " di langitmu.", true);
+    newborn = { index: saved.hugs - 1, age: 0 };
+    burst(Math.min(16 + held * 4, 48));
+  }
+
+  hugBtn.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    try { hugBtn.setPointerCapture(e.pointerId); } catch (err) {}
+    press();
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => hugBtn.addEventListener(t, release));
+  hugBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+  hugBtn.addEventListener("keydown", (e) => {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    if (!e.repeat) press();
+  });
+  hugBtn.addEventListener("keyup", (e) => {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    release();
+  });
+  hugBtn.addEventListener("blur", release);
+  // Screen readers send a click with no press before it.
+  hugBtn.addEventListener("click", () => {
+    if (!holding && performance.now() - lastRelease > 600) { press(); setTimeout(release, HUG_SECONDS * 1000 + 100); }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) release(); });
+
+  /* ---------- Breathing: in for 4 seconds, out for 6 ---------- */
+  const IN = 4, OUT = 6, LEAD = 3;
+  let breathing = false, breathTime = 0, breathKey = "", breathScale = 1, lock = null;
+
+  function startBreathing() {
+    release();
+    flush();
+    breathing = true;
+    breathTime = -LEAD;
+    breathKey = "";
+    hugUntil = 0;
+    hugBtn.parentElement.classList.add("quiet");
+    breatheBtn.textContent = "Udahan dulu";
+    say("Cari posisi nyaman.", "Satu menit aja. Ikutin cerinya.");
+    if (navigator.wakeLock) {
+      navigator.wakeLock.request("screen").then((l) => { if (breathing) lock = l; else l.release(); }).catch(() => {});
+    }
+  }
+  function stopBreathing(finished) {
+    breathing = false;
+    hugBtn.parentElement.classList.remove("quiet");
+    breatheBtn.textContent = "Napas bareng aku";
+    if (lock) { lock.release().catch(() => {}); lock = null; }
+    if (finished) say("Udah mendingan?", "Kalau belum, sini peluk lagi.");
+    else say("Segitu juga oke.", "Mau peluk?");
+  }
+  breatheBtn.addEventListener("click", () => (breathing ? stopBreathing(false) : startBreathing()));
+
+  function stepBreathing(dt) {
+    let target = 1;
+    if (breathing) {
+      breathTime += dt;
+      target = 0.84;
+      if (breathTime >= 0) {
+        const n = Math.floor(breathTime / (IN + OUT));
+        if (n >= BREATHS.length) { stopBreathing(true); return; }
+        const t = breathTime - n * (IN + OUT), inward = t < IN;
+        const p = inward ? t / IN : 1 - (t - IN) / OUT;
+        target = 0.84 + 0.36 * (1 - Math.cos(Math.PI * p)) / 2;
+        const key = n + (inward ? "in" : "out");
+        if (key !== breathKey) {
+          breathKey = key;
+          say(inward ? "Tarik napas" : "Buang napas", BREATHS[n]);
+        }
+      }
+    }
+    breathScale += (target - breathScale) * (1 - Math.exp(-dt * 8));
+  }
+
+  /* ---------- The sky itself, painted once per screen size ---------- */
+  let W = 0, H = 0, dpr = 1, hillY = 0, trackLeft = 0, twinkles = [];
+  const backdrop = document.createElement("canvas");
+
+  function paintSky() {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    if (!W || !H) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = backdrop.width = Math.round(W * dpr);
+    canvas.height = backdrop.height = Math.round(H * dpr);
+    const top = (dogMode ? dogPanel : home).getBoundingClientRect().top;
+    const sideways = stage.getBoundingClientRect().bottom > top + 40;
+    hillY = sideways ? H * 0.84 : Math.min(top - 4, H - 60);
+    trackLeft = sideways ? stage.getBoundingClientRect().left : 0; // where the dogs' run begins
+
+    const c = backdrop.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = c.createLinearGradient(0, 0, 0, hillY);
+    g.addColorStop(0, "#0a1229");
+    g.addColorStop(0.42, "#14224b");
+    g.addColorStop(0.76, "#3a2a58");
+    g.addColorStop(1, "#7d3350");
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    // Same stars every visit.
+    let seed = 1402;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+    // A soft band of starlight crossing the sky.
+    for (let i = 0; i < 16; i++) {
+      const t = i / 15, x = W * (1.1 - 1.2 * t), y = hillY * (0.02 + 0.72 * t) + (rnd() - 0.5) * 50, r = Math.max(W, H) * (0.1 + rnd() * 0.1);
+      const b = c.createRadialGradient(x, y, 0, x, y, r);
+      b.addColorStop(0, "rgba(170,180,235,.055)");
+      b.addColorStop(1, "rgba(170,180,235,0)");
+      c.fillStyle = b;
+      c.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    twinkles = [];
+    const total = Math.min(Math.round(W * H / 1900), 900);
+    for (let i = 0; i < total; i++) {
+      let x = rnd() * W, y = Math.pow(rnd(), 1.3) * hillY;
+      if (i % 3 === 0) { const t = rnd(); x = W * (1.1 - 1.2 * t) + (rnd() - 0.5) * 130; y = hillY * (0.02 + 0.72 * t) + (rnd() - 0.5) * 130; }
+      const size = 0.4 + Math.pow(rnd(), 5) * 1.5, tint = rnd() > 0.75 ? "255,222,200" : "226,232,255";
+      if (size > 0.95 && twinkles.length < 70) { twinkles.push({ x, y, size, tint, phase: rnd() * TAU, speed: 0.5 + rnd() }); continue; }
+      c.fillStyle = "rgba(" + tint + "," + (0.25 + rnd() * 0.5) + ")";
+      c.beginPath(); c.arc(x, y, size, 0, TAU); c.fill();
+    }
+    // Hills
+    const hill = (base, height, length, shift, color) => {
+      c.fillStyle = color;
+      c.beginPath(); c.moveTo(0, H);
+      for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, base - Math.sin(x / length + shift) * height);
+      c.lineTo(W + 8, H); c.closePath(); c.fill();
+    };
+    const len = Math.max(W / 5, 90);
+    hill(hillY - 16, 17, len * 1.2, 2.4, "#2a1c40");
+    hill(hillY + 8, 11, len, 0.4, "#0b1024");
+  }
+  // The top edge of the front hill, where the dogs run. Matches the last hill painted above.
+  const ridge = (x) => hillY + 8 - Math.sin(x / Math.max(W / 5, 90) + 0.4) * 11;
+
+  /* ---------- Small shapes ---------- */
+  function glint(x, y, s, alpha, color) {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4, d = i % 2 ? s * 0.26 : s;
+      ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  function glow(x, y, r, color, alpha) {
+    if (alpha <= 0.003) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(" + color + "," + alpha + ")");
+    g.addColorStop(0.5, "rgba(" + color + "," + alpha * 0.3 + ")");
+    g.addColorStop(1, "rgba(" + color + ",0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  // Spreads hug stars evenly, and always puts the same star in the same place.
+  const hugStar = (i) => ({
+    x: ((0.31 + i * 0.754877666) % 1) * W * 0.94 + W * 0.03,
+    y: ((0.17 + i * 0.569840291) % 1) * hillY * 0.82 + hillY * 0.03,
+    s: 6 + (i * 7 % 5) * 0.8,
+  });
+
+  function burst(n, c = figure.middle, power = 1) {
+    if (motion.matches) return;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, v = (130 + Math.random() * 260) * power;
+      hearts.push({
+        x: c.x, y: c.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, age: 0, life: 1.6 + Math.random() * 1.6,
+        s: 5 + Math.random() * 10, turn: (Math.random() - 0.5) * 0.9, color: ["#ff8f96", "#ffc3ad", "#e8405f", "#fff0e2"][i % 4],
+      });
+    }
+  }
+  function drawHearts(dt) {
+    for (let i = hearts.length - 1; i >= 0; i--) {
+      const h = hearts[i];
+      h.age += dt;
+      if (h.age > h.life) { hearts.splice(i, 1); continue; }
+      h.vx *= Math.exp(-dt * 1.5);
+      h.vy = h.vy * Math.exp(-dt * 1.5) - 34 * dt;
+      h.x += h.vx * dt; h.y += h.vy * dt;
+      ctx.save();
+      ctx.translate(h.x, h.y); ctx.rotate(h.turn); ctx.scale(h.s, h.s);
+      ctx.globalAlpha = Math.min(1, (1 - h.age / h.life) * 1.8);
+      ctx.fillStyle = h.color;
+      ctx.beginPath();
+      ctx.moveTo(0, 0.9);
+      ctx.bezierCurveTo(-1.5, -0.1, -0.85, -1.15, 0, -0.45);
+      ctx.bezierCurveTo(0.85, -1.15, 1.5, -0.1, 0, 0.9);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ---------- Two cherries, one stem ---------- */
+  const REST = 0.62;
+  const figure = { angle: REST, speed: 0, close: 0, warm: 0, calm: 0, middle: { x: 0, y: 0 } };
+
+  function drawCherry(x, y, r, tilt, side, face) {
+    glow(x, y, r * 2.5, "255,104,116", 0.34 + face * 0.16);
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(r * (1 - face * 0.04), r * (1 + face * 0.02));
+    const g = ctx.createRadialGradient(-0.35, -0.42, 0.05, 0, 0, 1.2);
+    g.addColorStop(0, "#ffa59a"); g.addColorStop(0.32, "#e8405a"); g.addColorStop(0.75, "#b81f40"); g.addColorStop(1, "#7c0f31");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, -0.8);
+    ctx.bezierCurveTo(0.35, -1.1, 1.04, -0.92, 1.04, -0.05);
+    ctx.bezierCurveTo(1.04, 0.62, 0.52, 1, 0, 1);
+    ctx.bezierCurveTo(-0.52, 1, -1.04, 0.62, -1.04, -0.05);
+    ctx.bezierCurveTo(-1.04, -0.92, -0.35, -1.1, 0, -0.8);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,240,226,.5)";
+    ctx.beginPath(); ctx.ellipse(-0.5, -0.5, 0.17, 0.1, -0.7, 0, TAU); ctx.fill();
+    // Sleepy, happy faces that only show up during a hug.
+    if (face > 0.02) {
+      const lean = -side * 0.1;
+      ctx.globalAlpha = face;
+      ctx.fillStyle = "rgba(255,176,160,.5)";
+      [-0.52, 0.52].forEach((d) => { ctx.beginPath(); ctx.ellipse(lean + d, 0.3, 0.15, 0.09, 0, 0, TAU); ctx.fill(); });
+      ctx.strokeStyle = "#430620"; ctx.lineWidth = 0.075; ctx.lineCap = "round";
+      [-0.32, 0.32].forEach((d) => { ctx.beginPath(); ctx.arc(lean + d, 0.04, 0.13, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); });
+      ctx.beginPath(); ctx.arc(lean, 0.24, 0.15, 0.12 * Math.PI, 0.88 * Math.PI); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawFigure(now, dt) {
+    const box = stage.getBoundingClientRect();
+    const r0 = Math.max(30, Math.min(box.height / 4.9, box.width / 6, 92)), r = r0 * breathScale, L = r0 * 2.7;
+    const jx = box.left + box.width / 2, jy = box.top + (box.height - r0 * 4.4) / 2 + r0 * 0.75;
+    const close = holding || breathing || now < hugUntil;
+
+    const goal = close ? Math.asin(0.95 * r / L) : REST, k = 62, damp = motion.matches ? 16 : 8, step = Math.min(dt, 0.033);
+    figure.speed += (k * (goal - figure.angle) - damp * figure.speed) * step;
+    figure.angle += figure.speed * step;
+    const f = figure;
+    f.close += ((close ? 1 : 0) - f.close) * (1 - Math.exp(-dt * 6));
+    const sway = motion.matches ? 0 : Math.sin(now / 1500) * 0.035 * (1 - f.close * 0.5);
+
+    const at = (side) => {
+      const a = side * f.angle + sway, tilt = -a * 0.85;
+      const x = jx + Math.sin(a) * L, y = jy + Math.cos(a) * L;
+      return { side, tilt, x, y, tx: x + Math.sin(tilt) * r * 0.8, ty: y - Math.cos(tilt) * r * 0.8 };
+    };
+    const pair = [at(-1), at(1)];
+    f.middle = { x: jx, y: (pair[0].y + pair[1].y) / 2 };
+
+    ctx.strokeStyle = "rgba(255,232,208,.88)"; ctx.lineWidth = Math.max(1.6, r0 * 0.035); ctx.lineCap = "round";
+    pair.forEach((p) => {
+      ctx.beginPath(); ctx.moveTo(jx, jy);
+      ctx.quadraticCurveTo((jx + p.tx) / 2 + p.side * r0 * 0.32, (jy + p.ty) / 2 - r0 * 0.1, p.tx, p.ty);
+      ctx.stroke();
+    });
+    // The leaf, drawn the way star maps join their stars.
+    const leaf = [[0, 0], [0.55, -0.6], [1.25, -0.62], [1.7, -0.2], [0.95, -0.02], [0, 0]].map(([x, y]) => [jx + x * r0, jy + y * r0]);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(255,232,208,.5)";
+    ctx.beginPath(); leaf.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.stroke();
+    leaf.slice(1, 5).forEach(([x, y], i) => glint(x, y, r0 * (i === 2 ? 0.13 : 0.09), 1, "#fff0e2"));
+    pair.forEach((p) => drawCherry(p.x, p.y, r, p.tilt, p.side, Math.min(1, f.close * 1.05)));
+    glow(jx, jy, r0 * 0.6, "255,232,208", 0.5);
+    glint(jx, jy, r0 * 0.2, 1, "#fff0e2");
+  }
+
+  /* ---------- Labradors running along the hill ---------- */
+  const COATS = {
+    yellow: { top: "#ffe6b8", base: "#f2c27e", shade: "#cf9156", ear: "#d99a5b", line: "#8a5236", muzzle: "#fff0d6" },
+    choc: { top: "#c98a64", base: "#9a5b3f", shade: "#6e3b2c", ear: "#75402f", line: "#3f1d1c", muzzle: "#c08a6a" },
+    black: { top: "#77739a", base: "#3d3a56", shade: "#2a2740", ear: "#2b2842", line: "#9a94bd", muzzle: "#5d5980" },
+  };
+  // Every paw follows the same loop: planted and pushing back, then lifted and reaching forward.
+  const STRIDE = 0.44, PLANTED = 0.3, GAIT = 0.52; // GAIT is seconds per bound
+  const LAB_SPEED = 2 * STRIDE / (PLANTED * GAIT); // in dog sizes per second, so paws never slide
+  const BODY = new Path2D("M-.68-1C-.46-1.25.08-1.12.42-1.2C.8-1.26.94-.88.76-.6C.58-.34.1-.42-.24-.5C-.54-.34-.92-.6-.68-1Z");
+  const HEAD = new Path2D("M-.36.02C-.38-.28-.16-.42.06-.4C.24-.39.3-.28.36-.14C.5-.15.68-.1.68.05C.68.22.5.28.34.29C.2.4-.02.42-.16.34C-.3.28-.35.16-.36.02Z");
+  const EAR = new Path2D("M-.12-.06C.04-.12.2-.02.19.12C.18.28.08.46-.04.44C-.18.4-.28.02-.12-.06Z");
+
+  function paw(p) {
+    p -= Math.floor(p);
+    if (p < PLANTED) return [STRIDE * (1 - 2 * p / PLANTED), 0];
+    const q = (p - PLANTED) / (1 - PLANTED);
+    return [-STRIDE * Math.cos(Math.PI * q), -0.3 * Math.sin(Math.PI * q)];
+  }
+
+  // x, y is the ground under the dog. `run` is how far through its bound it is; null means standing still.
+  function drawLab(x, y, size, dir, slope, run, coat, puppy) {
+    const c = COATS[coat], still = run === null, p = still ? 0 : run;
+    const lift = still ? 0 : -0.07 - 0.07 * Math.cos(2 * TAU * (p - 0.35)), pitch = still ? 0 : 0.085 * Math.cos(TAU * (p - 0.1));
+    const flap = still ? 0 : Math.sin(TAU * (p - 0.2));
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(slope); ctx.scale(dir * size, size);
+    ctx.lineCap = ctx.lineJoin = "round";
+
+    ctx.fillStyle = "rgba(4,6,18,.4)";
+    ctx.beginPath(); ctx.ellipse(0, 0.03, 0.85 + lift, 0.08, 0, 0, TAU); ctx.fill();
+
+    const leg = (hx, offset, front, color, outline) => {
+      const [fx, fy] = still ? [0, 0] : paw(p + offset);
+      const sx = hx, sy = -0.66 + lift + hx * pitch, ex = hx + fx + (front ? 0.06 : -0.04), ey = fy - 0.07;
+      // Two bones of equal length, bending at the wrist or the hock.
+      const dx = ex - sx, dy = ey - sy, d = Math.hypot(dx, dy) || 1, bend = Math.sqrt(Math.max(0, 0.36 * 0.36 - d * d / 4)) * (front ? 1 : -1);
+      const kx = (sx + ex) / 2 + dy / d * bend, ky = (sy + ey) / 2 - dx / d * bend;
+      const line = (w, style) => {
+        ctx.strokeStyle = style;
+        ctx.lineWidth = (front ? 0.25 : 0.31) + w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(kx, ky); ctx.stroke();
+        ctx.lineWidth = 0.19 + w; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.lineWidth = 0.17 + w; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + 0.09, ey); ctx.stroke();
+      };
+      line(outline ? 0.07 : 0, outline ? c.line : color);
+    };
+    const inBody = (draw) => {
+      ctx.save(); ctx.translate(0, lift); ctx.rotate(pitch); draw(); ctx.restore();
+    };
+
+    // Far legs, then the outlines of the near ones; the body covers where they join.
+    leg(0.52, 0.1, true, "", true); leg(0.52, 0.1, true, c.shade);
+    leg(-0.4, 0.6, false, "", true); leg(-0.4, 0.6, false, c.shade);
+    leg(0.42, 0, true, "", true);
+    leg(-0.5, 0.5, false, "", true);
+
+    inBody(() => {
+      // Tail
+      const wag = still ? 0 : flap * 0.14;
+      // Thick at the base and thinner at the tip, like an otter's
+      [[0.07, c.line], [0, c.base]].forEach(([w, s]) => {
+        ctx.strokeStyle = s;
+        for (let i = 0; i < 10; i++) {
+          ctx.lineWidth = 0.25 - i * 0.015 + w;
+          ctx.beginPath();
+          [i / 10, (i + 1) / 10].forEach((t) => ctx.lineTo(-0.56 - 0.72 * t + 0.1 * t * t, -0.95 - 0.1 * t - (0.31 - wag) * t * t));
+          ctx.stroke();
+        }
+      });
+      // Neck and body
+      [[0.6, c.line], [0.53, c.base]].forEach(([w, s], i) => {
+        ctx.strokeStyle = s; ctx.lineWidth = w;
+        ctx.beginPath(); ctx.moveTo(0.44, -0.92); ctx.lineTo(0.78, -1.26); ctx.stroke();
+        if (!i) { ctx.lineWidth = 0.07; ctx.stroke(BODY); }
+      });
+      const g = ctx.createLinearGradient(0, -1.2, 0, -0.45);
+      g.addColorStop(0, c.top); g.addColorStop(0.45, c.base); g.addColorStop(1, c.shade);
+      ctx.fillStyle = g; ctx.fill(BODY);
+    });
+
+    leg(0.42, 0, true, c.base);
+    leg(-0.5, 0.5, false, c.base);
+
+    inBody(() => {
+      // Loose brush strokes over the shoulder and haunch
+      ctx.strokeStyle = c.top; ctx.globalAlpha = 0.6; ctx.lineWidth = 0.05;
+      [[-0.54, -1.02, -0.26, -1.09], [-0.16, -1, 0.1, -1.03], [0.16, -1.09, 0.36, -1.12]].forEach(([a, b, d, e]) => {
+        ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + d) / 2, b - 0.05, d, e); ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+      // Collar, with a cherry on it
+      ctx.strokeStyle = "#d0304f"; ctx.lineWidth = 0.1;
+      ctx.beginPath(); ctx.moveTo(0.5, -1.26); ctx.quadraticCurveTo(0.66, -1.02, 0.89, -0.98); ctx.stroke();
+      ctx.fillStyle = "#ff6b7d";
+      ctx.beginPath(); ctx.arc(0.86, -0.88 + flap * 0.03, 0.08, 0, TAU); ctx.fill();
+
+      ctx.translate(0.9, -1.42); ctx.rotate(-pitch * 1.3 - 0.06); if (puppy) ctx.scale(1.18, 1.18);
+      // Tongue, flying
+      if (!still) {
+        ctx.strokeStyle = "#ff8f96"; ctx.lineWidth = 0.12;
+        ctx.beginPath(); ctx.moveTo(0.4, 0.26); ctx.quadraticCurveTo(0.34, 0.4, 0.2, 0.42 + flap * 0.05); ctx.stroke();
+      }
+      ctx.strokeStyle = c.line; ctx.lineWidth = 0.07; ctx.stroke(HEAD);
+      const g = ctx.createLinearGradient(0, -0.4, 0, 0.4);
+      g.addColorStop(0, c.top); g.addColorStop(0.6, c.base); g.addColorStop(1, c.base);
+      ctx.fillStyle = g; ctx.fill(HEAD);
+      ctx.fillStyle = c.muzzle; ctx.globalAlpha = 0.75;
+      ctx.beginPath(); ctx.ellipse(0.46, 0.1, 0.19, 0.13, 0.05, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(255,120,120,.5)";
+      ctx.beginPath(); ctx.ellipse(0.15, 0.15, 0.09, 0.055, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#2a1020";
+      ctx.beginPath(); ctx.ellipse(0.63, -0.03, 0.085, 0.065, 0.2, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#2a1020"; ctx.lineWidth = 0.045;
+      ctx.beginPath(); ctx.moveTo(0.58, 0.14); ctx.quadraticCurveTo(0.42, 0.26, 0.28, 0.15); ctx.stroke();
+      // The same happy eyes the cherries have
+      ctx.lineWidth = 0.055;
+      ctx.beginPath(); ctx.arc(0.2, -0.04, 0.075, 1.1 * Math.PI, 1.9 * Math.PI); ctx.stroke();
+      ctx.translate(-0.1, -0.2); ctx.rotate(0.25 + (still ? -0.2 : 0.35 + flap * 0.4));
+      ctx.strokeStyle = c.line; ctx.lineWidth = 0.06; ctx.stroke(EAR);
+      ctx.fillStyle = c.ear; ctx.fill(EAR);
+    });
+    ctx.restore();
+  }
+
+  // Three friends cross the hill, rest out of sight, then run back. The puppy's legs have to go faster.
+  const PACK = [
+    { coat: "yellow", size: 1, behind: 0 },
+    { coat: "black", size: 0.95, behind: 3 },
+    { coat: "choc", size: 0.66, behind: 5.5, puppy: true },
+  ];
+  const pack = { dir: 1, gone: 0, wait: 1.2 }, dust = [];
+
+  function drawPack(dt) {
+    const size = Math.max(22, Math.min(W * 0.08, H * 0.05, 40)), span = W - trackLeft;
+    const put = (d, x, dir, run, grow = 1) => drawLab(x, ridge(x) + 2, size * d.size * grow, dir, Math.atan((ridge(x + 4) - ridge(x - 4)) / 8), run, d.coat, d.puppy);
+    if (motion.matches) {
+      PACK.forEach((d, i) => put(d, trackLeft + [0.13, 0.87, 0.7][i] * span, i ? -1 : 1, null));
+      return;
+    }
+    // Nobody sets off during the breathing minute, or while her own dog is out.
+    if (pack.wait > 0) { if (!breathing && !dogMode) pack.wait -= dt; }
+    else {
+      pack.gone += dt * LAB_SPEED * size;
+      PACK.slice().reverse().forEach((d) => {
+        const along = pack.gone - (d.behind + 2) * size, x = trackLeft + (pack.dir > 0 ? along : span - along);
+        if (along < -2 * size || along > span + 2 * size) return;
+        // Beside the buttons they pop out of the stardust, so they never run behind the words.
+        const grow = trackLeft ? Math.min(1, (x - trackLeft) / (size * 2)) : 1;
+        if (grow <= 0) return;
+        const run = pack.gone / (LAB_SPEED * GAIT * size * d.size), beat = Math.floor(run * 2);
+        if (beat !== d.beat) {
+          d.beat = beat;
+          dust.push({ x: x - pack.dir * size * d.size * 0.7, y: ridge(x), age: 0, s: size * (0.1 + Math.random() * 0.1) });
+        }
+        put(d, x, pack.dir, run % 1, grow);
+      });
+      if (pack.gone > span + (PACK[PACK.length - 1].behind + 4) * size) {
+        pack.dir *= -1; pack.gone = 0; pack.wait = 2.5 + Math.random() * 3;
+      }
+    }
+    // Their paws kick up stardust.
+    for (let i = dust.length - 1; i >= 0; i--) {
+      const d = dust[i];
+      d.age += dt;
+      if (d.age > 0.9) { dust.splice(i, 1); continue; }
+      glint(d.x, d.y - d.age * 22, d.s * (1 + d.age), 0.9 - d.age, "#ffe0c4");
+    }
+  }
+
+  /* ---------- A dog of her own: pet it, feed it, name it ---------- */
+  const D = saved.dog;
+  const home = $("home"), dogPanel = $("dogPanel"), dogBtn = $("dogBtn"), dogActions = $("dogActions");
+  const petBtn = $("pet"), treatBtn = $("treat"), renameBtn = $("rename"), leaveBtn = $("leave");
+  const naming = $("naming"), nameInput = $("dogName"), cancelName = $("cancelName");
+  const loveBar = $("loveBar"), foodBar = $("foodBar"), loveMeter = $("loveMeter"), foodMeter = $("foodMeter");
+  const FORGIVE = 0.35, TREAT = 0.4; // how full a need must be to forgive; how much one treat fills
+  let dogMode = false;
+
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  // Both needs drain in real time, even while the page is closed.
+  const level = (v, at, minutes) => clamp01(v - (Date.now() - at) / (minutes * 60000));
+  const loveNow = () => level(D.love, D.lovedAt, DOG_LONELY_MINUTES);
+  const foodNow = () => level(D.food, D.fedAt, DOG_HUNGRY_MINUTES);
+  const named = (s) => s.split("{name}").join(D.name || "Anjingnya");
+
+  const dog = {
+    pop: 1, popV: 0, s: 0, x: 0, y: 0, head: { x: 0, y: 0 }, nose: { x: 0, y: 0 }, mouth: { x: 0, y: 0 },
+    happy: 0, grump: 0, sad: 0, turn: 0, tilt: 0, tiltGoal: 0, nextTilt: 4, blink: 1, nextBlink: 2,
+    lookX: 0, lookY: 0, wag: 0, ear: 0, earV: 0, mouthOpen: 0, boop: 0, nope: 0, shake: 0, nextGrumble: 2,
+    strokeUntil: 0, autoPetUntil: 0, patUntil: 0, boopUntil: 0, chewUntil: 0, forgivenUntil: 0, nextHeart: 0,
+    touch: null, treat: null, saidAt: -1e5, status: "", preview: "",
+  };
+  const bits = []; // crumbs, huffs and sparkles
+  let stroke = null, look = null;
+
+  function dogSay(text, aside = "") {
+    const line = named(text);
+    say(line, named(aside), line.length > 24);
+    dog.saidAt = performance.now();
+  }
+  const sulkHint = () => D.sulkL && D.sulkH ? "Dicuekin kelamaan. Elus dulu, terus kasih camilan."
+    : D.sulkL ? "Kelamaan nggak dielus. Usap kepalanya, ya." : "Perutnya kosong. Kasih camilan, ya.";
+  const STATUS = {
+    both: ["{name} lagi ngambek.", sulkHint],
+    lonely: ["{name} lagi ngambek.", sulkHint],
+    hungry: ["{name} lagi ngambek.", sulkHint],
+    wantsPets: ["{name} nyenggol tanganmu.", () => "Kayaknya minta dielus."],
+    wantsFood: ["{name} ngelirik toples camilan.", () => "Laper dikit, kayaknya."],
+    ok: ["{name} lagi seneng.", () => "Usap kepalanya, atau kasih camilan."],
+  };
+
+  function checkSulk() {
+    if (!D.name) return;
+    let turned = false;
+    if (!D.sulkL && loveNow() <= 0) D.sulkL = turned = true;
+    if (!D.sulkH && foodNow() <= 0) D.sulkH = turned = true;
+    if (!turned) return;
+    persist();
+    if (dogMode && naming.hidden) { dogSay(pick("dogAngry", DOG_ANGRY), sulkHint()); dog.shake = 0.5; }
+  }
+  function forgive() {
+    persist();
+    dog.forgivenUntil = performance.now() + 2400;
+    burst(28, dog.head, 0.8);
+    dogSay(pick("dogForgive", DOG_FORGIVE), D.sulkL ? "Tapi masih pengen dielus." : D.sulkH ? "Tapi perutnya masih kosong." : "Ekornya goyang lagi.");
+  }
+  function giveLove(n) {
+    D.love = clamp01(loveNow() + n);
+    D.lovedAt = Date.now();
+    if (D.sulkL && D.love >= FORGIVE) { D.sulkL = false; forgive(); }
+  }
+  function giveFood(n) {
+    D.food = clamp01(foodNow() + n);
+    D.fedAt = Date.now();
+    if (D.sulkH && D.food >= FORGIVE) { D.sulkH = false; forgive(); }
+  }
+
+  const isPetting = (now) => now < dog.strokeUntil || now < dog.autoPetUntil;
+  function startPet(now) {
+    if (isPetting(now) || now - dog.saidAt < 2200) return;
+    if (D.sulkL) dogSay("Hmph...", "Terusin. Udah mulai luluh.");
+    else if (D.sulkH) dogSay("Elusnya diterima.", "Tapi perutnya masih protes. Kasih camilan.");
+    else dogSay(pick("dogPets", DOG_PETS));
+  }
+
+  function giveTreat() {
+    const now = performance.now();
+    if (dog.treat || now < dog.chewUntil) return;
+    if (!D.sulkH && foodNow() > 0.85) { dog.nope = 0.7; dogSay(pick("dogFull", DOG_FULL), "Nanti lagi aja. Elus dulu?"); return; }
+    const r = treatBtn.getBoundingClientRect();
+    dog.treat = { x0: r.left + r.width / 2, y0: r.top, age: 0 };
+  }
+  function caught() {
+    dog.chewUntil = performance.now() + 1500;
+    if (!motion.matches) {
+      for (let i = 0; i < 7; i++) {
+        bits.push({ kind: "crumb", x: dog.mouth.x, y: dog.mouth.y, vx: (Math.random() - 0.5) * 140, vy: -40 - Math.random() * 70, g: 420, r: 1.5 + Math.random() * 2.5, age: 0, life: 0.7 + Math.random() * 0.3 });
+      }
+    }
+    const wasSulky = D.sulkH;
+    giveFood(TREAT);
+    persist();
+    if (wasSulky) return; // forgive() already said something
+    if (D.sulkL) dogSay("Camilannya diterima...", "...tapi masih ngambek. Elus kepalanya, biar baikan.");
+    else dogSay(pick("dogTreats", DOG_TREATS));
+  }
+
+  function tap(part, x, y) {
+    const now = performance.now();
+    if (D.sulkL || D.sulkH) {
+      dog.nope = 0.6;
+      dogSay("Hmph.", sulkHint());
+      if (D.sulkL) giveLove(0.06);
+      return;
+    }
+    if (part === "nose") {
+      dog.boop = 1;
+      dog.boopUntil = now + 800;
+      if (!motion.matches) {
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI / 2 + (i - 2) * 0.55;
+          bits.push({ kind: "spark", x: dog.nose.x, y: dog.nose.y, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70, r: dog.s * 0.07, age: 0, life: 0.6 });
+        }
+      }
+      dogSay(pick("dogBoops", DOG_BOOPS));
+      giveLove(0.04);
+    } else {
+      dog.earV += 5;
+      dog.patUntil = now + 650;
+      burst(4, { x, y }, 0.35);
+      if (now - dog.saidAt > 2500) dogSay(pick("dogPets", DOG_PETS));
+      giveLove(0.06);
+    }
+  }
+
+  // Which part of the dog is under the finger, if any.
+  function dogHit(x, y) {
+    const s = dog.s;
+    if (!dogMode || !s) return null;
+    const nx = (x - dog.nose.x) / s, ny = (y - dog.nose.y) / s;
+    if (nx * nx + ny * ny < 0.05) return "nose";
+    const hx = (x - dog.head.x) / s, hy = (y - dog.head.y) / s;
+    if ((hx / 0.8) ** 2 + (hy / 0.68) ** 2 < 1) return "head";
+    const bx = (x - dog.x) / s, by = (y - dog.y) / s + 0.75;
+    if ((bx / 0.92) ** 2 + (by / 0.82) ** 2 < 1) return "body";
+    return null;
+  }
+
+  document.addEventListener("pointerdown", (e) => {
+    if (!dogMode || !D.name || !naming.hidden || e.button !== 0) return;
+    if (e.target.closest("button, input, label, form")) return;
+    const part = dogHit(e.clientX, e.clientY);
+    if (!part) return;
+    stroke = { id: e.pointerId, x: e.clientX, y: e.clientY, travel: 0, t0: performance.now(), part };
+    try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
+    stage.style.cursor = "grabbing";
+  });
+  window.addEventListener("pointermove", (e) => {
+    look = { x: e.clientX, y: e.clientY, t: performance.now() };
+    if (dogMode && !stroke && e.pointerType === "mouse") stage.style.cursor = dogHit(e.clientX, e.clientY) ? "grab" : "";
+    if (!stroke || e.pointerId !== stroke.id) return;
+    const d = Math.hypot(e.clientX - stroke.x, e.clientY - stroke.y) / (dog.s || 1);
+    stroke.x = e.clientX; stroke.y = e.clientY;
+    if (!dogHit(e.clientX, e.clientY)) return; // only strokes on the dog count
+    stroke.travel += d;
+    if (stroke.travel < 0.12) return;
+    const now = performance.now();
+    startPet(now);
+    dog.strokeUntil = now + 220;
+    dog.touch = { x: e.clientX, y: e.clientY };
+    giveLove(d * 0.14);
+  });
+  const endStroke = (e) => {
+    if (!stroke || e.pointerId !== stroke.id) return;
+    const s = stroke;
+    stroke = null;
+    stage.style.cursor = "";
+    if (e.type === "pointerup" && s.travel < 0.12 && performance.now() - s.t0 < 500) tap(s.part, e.clientX, e.clientY);
+    persist();
+  };
+  window.addEventListener("pointerup", endStroke);
+  window.addEventListener("pointercancel", endStroke);
+
+  function openDog() {
+    if (breathing) return;
+    release();
+    flush();
+    checkSulk();
+    dogMode = true;
+    home.hidden = true;
+    dogPanel.hidden = false;
+    stage.classList.add("pettable");
+    dog.pop = motion.matches ? 1 : 0.5;
+    dog.popV = 0;
+    dog.status = "";
+    paintSky();
+    if (!D.name) { openNaming(); return; }
+    if (D.sulkL || D.sulkH) { dogSay(pick("dogAngry", DOG_ANGRY), sulkHint()); dog.shake = 0.5; }
+    else dogSay(pick("dogHello", DOG_HELLO), "Usap kepalanya, atau kasih camilan.");
+    petBtn.focus();
+  }
+  function closeDog() {
+    dogMode = false;
+    stroke = null;
+    dog.treat = null;
+    dog.autoPetUntil = 0;
+    dog.preview = "";
+    persist();
+    naming.hidden = true;
+    dogActions.hidden = false;
+    dogPanel.hidden = true;
+    home.hidden = false;
+    stage.classList.remove("pettable");
+    stage.style.cursor = "";
+    paintSky();
+    if (D.name) say(named("Dadah dulu, {name}."), "Mau peluk juga?");
+    else say("Nanti main lagi, ya.", "Mau peluk?");
+    dogBtn.focus();
+  }
+  function openNaming() {
+    naming.hidden = false;
+    dogActions.hidden = true;
+    nameInput.value = D.name;
+    naming.querySelector('input[value="' + D.coat + '"]').checked = true;
+    dog.preview = D.coat;
+    say(D.name ? "Mau ganti nama?" : "Ada anjing nyamperin kamu.", D.name ? "Warna bulunya juga bisa diganti." : "Kasih nama, terus pilih warna bulunya.");
+    dog.saidAt = performance.now();
+    nameInput.focus({ preventScroll: true });
+  }
+  function closeNaming() {
+    dog.preview = "";
+    naming.hidden = true;
+    dogActions.hidden = false;
+  }
+  naming.addEventListener("change", (e) => { if (e.target.name === "coat") dog.preview = e.target.value; });
+  naming.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const first = !D.name;
+    D.name = nameInput.value.trim().replace(/\s+/g, " ").slice(0, 16) || "Mochi";
+    D.coat = dog.preview || D.coat;
+    if (first) { D.love = D.food = 1; D.lovedAt = D.fedAt = Date.now(); D.sulkL = D.sulkH = false; }
+    persist();
+    closeNaming();
+    dogTickAt = 0;
+    burst(24, dog.head, 0.8);
+    dogSay(first ? "Halo, {name}!" : "Sekarang namanya {name}.", "Usap kepalanya, atau kasih camilan.");
+    petBtn.focus();
+  });
+  cancelName.addEventListener("click", () => {
+    if (!D.name) { closeDog(); return; }
+    closeNaming();
+    dogSay("{name} tetap {name}.");
+    renameBtn.focus();
+  });
+  dogBtn.addEventListener("click", openDog);
+  leaveBtn.addEventListener("click", closeDog);
+  renameBtn.addEventListener("click", openNaming);
+  treatBtn.addEventListener("click", giveTreat);
+  petBtn.addEventListener("click", () => {
+    const now = performance.now();
+    startPet(now);
+    dog.autoPetUntil = now + 1700;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!dogMode || e.key !== "Escape") return;
+    if (!naming.hidden && D.name) cancelName.click();
+    else closeDog();
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
+
+  // Once a second: notice when the dog starts sulking, even from the main screen.
+  let dogTickAt = 0;
+  function dogTick(now) {
+    if (now < dogTickAt) return;
+    dogTickAt = now + 1000;
+    checkSulk();
+    const label = D.name ? "Main sama " + D.name : "Main sama anjing", needs = !!D.name && (D.sulkL || D.sulkH);
+    if (dogBtn.textContent !== label) dogBtn.textContent = label;
+    dogBtn.classList.toggle("needs", needs);
+    dogBtn.setAttribute("aria-label", needs ? label + " (lagi ngambek)" : label);
+    loveMeter.setAttribute("aria-valuenow", Math.round(loveNow() * 100));
+    foodMeter.setAttribute("aria-valuenow", Math.round(foodNow() * 100));
+  }
+
+  const DOG_EAR = new Path2D("M-.06-.06C.12-.12.3.02.31.24C.32.46.22.62.09.6C-.04.58-.1.34-.12.12C-.13.02-.1-.03-.06-.06Z");
+
+  function drawBiscuit(x, y, k, spin) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(spin); ctx.scale(k, k);
+    ctx.beginPath();
+    [[-0.75, -0.3], [-0.75, 0.3], [0.75, -0.3], [0.75, 0.3]].forEach(([a, b]) => { ctx.moveTo(a + 0.32, b); ctx.arc(a, b, 0.32, 0, TAU); });
+    ctx.rect(-0.8, -0.3, 1.6, 0.6);
+    ctx.strokeStyle = "#8a5236"; ctx.lineWidth = 0.24; ctx.stroke();
+    ctx.fillStyle = "#e9b27a"; ctx.fill();
+    ctx.restore();
+  }
+  function drawHand(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.ellipse(0, -0.06, 0.2, 0.15, 0, 0, TAU);
+    [-0.13, -0.045, 0.045, 0.13].forEach((f) => { ctx.moveTo(f + 0.045, 0.1); ctx.ellipse(f, 0.1, 0.045, 0.1, 0, 0, TAU); });
+    ctx.moveTo(0.283, 0.036); ctx.ellipse(0.2, -0.02, 0.1, 0.045, 0.6, 0, TAU);
+    ctx.strokeStyle = "#8a5236"; ctx.lineWidth = 0.05; ctx.stroke();
+    ctx.fillStyle = "#ffe4d2"; ctx.fill();
+    ctx.restore();
+  }
+
+  function drawDog(now, dt) {
+    const c = COATS[dog.preview || D.coat] || COATS.yellow, still = motion.matches, ink = "#2a1020";
+    const box = stage.getBoundingClientRect();
+    const cx = box.left + box.width / 2, gy = ridge(cx) + 3;
+    const u = Math.max(26, Math.min((gy - box.top - 8) / 2.75, box.width / 3.3, 104));
+    const t = now / 1000, ease = (k) => 1 - Math.exp(-dt * k), step = Math.min(dt, 0.033);
+    const L = loveNow(), F = foodNow(), sulk = D.sulkL || D.sulkH;
+
+    // The "Elus" button pets with a drawn hand.
+    let hand = null;
+    if (now < dog.autoPetUntil) {
+      hand = { x: dog.head.x + Math.sin(t * 6) * (still ? 0 : 0.28) * dog.s, y: dog.head.y - 0.42 * dog.s };
+      dog.touch = hand;
+      giveLove(dt * 0.3);
+    }
+    const petted = isPetting(now) || now < dog.patUntil, chewing = now < dog.chewUntil;
+
+    // A treat in the air
+    let treatPos = null, treatP = 0;
+    if (dog.treat) {
+      const tr = dog.treat;
+      tr.age += dt;
+      treatP = still ? 1 : Math.min(1, tr.age / 0.85);
+      treatPos = {
+        x: tr.x0 + (dog.mouth.x - tr.x0) * treatP,
+        y: tr.y0 + (dog.mouth.y - tr.y0) * treatP - Math.sin(treatP * Math.PI) * dog.s * 0.9,
+        spin: treatP * TAU * 1.25,
+      };
+      if (treatP >= 1) { dog.treat = treatPos = null; caught(); }
+    }
+
+    // Mood, eased so the face never snaps
+    const glad = petted || chewing || now < dog.boopUntil || now < dog.forgivenUntil;
+    const grumpGoal = Math.max(D.sulkH ? 1 : 0, D.sulkL ? 1 - 0.7 * Math.min(1, L / FORGIVE) : 0);
+    const happyGoal = glad ? (sulk ? 0.3 : 1) : 0;
+    const sadGoal = D.name && !sulk && (L < 0.3 || F < 0.3) ? 1 : 0;
+    dog.happy += (happyGoal - dog.happy) * ease(happyGoal > dog.happy ? 9 : 3);
+    dog.grump += (grumpGoal - dog.grump) * ease(5);
+    dog.sad += (sadGoal * (1 - dog.happy) - dog.sad) * ease(3);
+    dog.turn += (-grumpGoal - dog.turn) * ease(4);
+
+    // Springing up when she arrives
+    dog.popV += (90 * (1 - dog.pop) - 12 * dog.popV) * step;
+    dog.pop += dog.popV * step;
+    const s = u * dog.pop;
+
+    // Blinks and the odd head tilt
+    dog.nextBlink -= dt;
+    if (dog.nextBlink < 0) { dog.blink = 0; dog.nextBlink = 2.5 + Math.random() * 3.5; }
+    dog.blink = Math.min(1, dog.blink + dt * 7);
+    dog.nextTilt -= dt;
+    if (dog.nextTilt < 0) {
+      const tilting = !dog.tiltGoal && !still;
+      dog.tiltGoal = tilting ? (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.1) : 0;
+      dog.nextTilt = tilting ? 1.4 + Math.random() : 5 + Math.random() * 7;
+      if (tilting) dog.earV += 3;
+    }
+    let tiltGoal = dog.tiltGoal;
+    if (petted && dog.touch) tiltGoal = Math.max(-0.22, Math.min(0.22, (dog.touch.x - dog.head.x) / (dog.s || 1) * 0.35));
+    if (treatPos) tiltGoal = 0;
+    if (sulk) tiltGoal = -0.14 * dog.grump; // nose in the air
+    if (dog.nope > 0) { dog.nope -= dt; if (!still) tiltGoal += Math.sin(dog.nope * 22) * 0.12; }
+    dog.tilt += (tiltGoal - dog.tilt) * ease(dog.nope > 0 ? 25 : 5);
+
+    // Every few seconds a sulking dog huffs and gives a little grumbly shake.
+    if (sulk && !still && naming.hidden) {
+      dog.nextGrumble -= dt;
+      if (dog.nextGrumble < 0) {
+        dog.shake = 0.5;
+        dog.nextGrumble = 3.5 + Math.random() * 3;
+        [-1, 1].forEach((sd) => bits.push({ kind: "puff", x: dog.nose.x + sd * dog.s * 0.08, y: dog.nose.y, vx: sd * 45, vy: -12, r: dog.s * 0.05, age: 0, life: 0.8 }));
+      }
+    }
+    let shakeX = 0;
+    if (dog.shake > 0) { dog.shake = Math.max(0, dog.shake - dt); if (!still) shakeX = Math.sin(dog.shake * 55) * 0.06 * dog.shake; }
+
+    dog.earV += (-50 * dog.ear - 5 * dog.earV) * step;
+    dog.ear += dog.earV * step;
+    const freq = 0.6 + 2.6 * dog.happy, amp = (0.16 + 0.34 * dog.happy) * (1 - dog.grump) * (1 - 0.6 * dog.sad) * (still ? 0.3 : 1);
+    dog.wag += dt * TAU * freq;
+    const wagA = Math.sin(dog.wag) * amp, tailUp = 1 - dog.grump * 0.9;
+    const mouthGoal = treatPos ? (treatP > 0.5 ? 1 : 0) : chewing ? 0.35 + 0.35 * Math.sin(t * 18) : 0;
+    dog.mouthOpen += (mouthGoal - dog.mouthOpen) * ease(18);
+    dog.boop = Math.max(0, dog.boop - dt * 2.5);
+
+    const breath = still ? 0 : Math.sin(t * 1.7) * 0.012;
+    const chewBob = chewing && !still ? Math.abs(Math.sin(t * 9)) * 0.03 : 0;
+    const hx = shakeX + dog.tilt * 0.12, hy = -1.84 + breath * 1.5 + chewBob - 0.05 * dog.grump + (petted ? 0.03 : 0);
+    const fx = dog.turn * 0.13; // the face turns away when it sulks
+
+    // Where things are on screen, for taps and treats
+    const rot = (px, py) => [px * Math.cos(dog.tilt) - py * Math.sin(dog.tilt), px * Math.sin(dog.tilt) + py * Math.cos(dog.tilt)];
+    dog.s = s; dog.x = cx; dog.y = gy;
+    dog.head = { x: cx + hx * s, y: gy + hy * s };
+    const [nx, ny] = rot(fx * 1.3, 0.1), [mx, my] = rot(fx * 1.3, 0.3);
+    dog.nose = { x: dog.head.x + nx * s, y: dog.head.y + ny * s };
+    dog.mouth = { x: dog.head.x + mx * s, y: dog.head.y + my * s };
+
+    // Eyes follow her finger, or the treat
+    let lookX = 0, lookY = 0;
+    const target = treatPos || (look && now - look.t < 4000 ? look : null);
+    if (sulk) lookX = -0.03;
+    else if (target) {
+      const dx = target.x - dog.head.x, dy = target.y - dog.head.y, d = Math.hypot(dx, dy) || 1;
+      lookX = dx / d * 0.022; lookY = dy / d * 0.022;
+    }
+    dog.lookX += (lookX - dog.lookX) * ease(10);
+    dog.lookY += (lookY - dog.lookY) * ease(10);
+
+    ctx.save();
+    ctx.translate(cx, gy); ctx.scale(s, s);
+    ctx.lineCap = ctx.lineJoin = "round";
+    const shape = (draw, fill) => { ctx.beginPath(); draw(); ctx.strokeStyle = c.line; ctx.lineWidth = 0.07; ctx.stroke(); ctx.fillStyle = fill; ctx.fill(); };
+    const oval = (x, y, rx, ry) => () => ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    const grad = (y0, y1, stops) => { const g = ctx.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+
+    ctx.fillStyle = "rgba(4,6,18,.45)";
+    ctx.beginPath(); ctx.ellipse(0, 0.02, 1.05, 0.12, 0, 0, TAU); ctx.fill();
+
+    // Tail: wagging when happy, flat on the ground when sulking
+    ctx.save();
+    ctx.translate(0.5, -0.26); ctx.rotate(-wagA);
+    const tailAt = (q) => [0.72 * q + 0.1 * q * (1 - tailUp), tailUp * (-0.06 * q - 0.6 * q * q) + (1 - tailUp) * 0.24 * q];
+    [[0.07, c.line], [0, c.base]].forEach(([w, col]) => {
+      ctx.strokeStyle = col;
+      for (let i = 0; i < 10; i++) {
+        ctx.lineWidth = 0.2 - i * 0.012 + w;
+        ctx.beginPath(); ctx.moveTo(...tailAt(i / 10)); ctx.lineTo(...tailAt((i + 1) / 10)); ctx.stroke();
+      }
+    });
+    ctx.restore();
+
+    // Sitting body
+    shape(oval(0, -0.6, 0.8, 0.6), grad(-1.2, 0, [[0, c.top], [0.45, c.base], [1, c.shade]]));
+    ctx.strokeStyle = c.shade; ctx.lineWidth = 0.04; ctx.globalAlpha = 0.7;
+    [-1, 1].forEach((sd) => { ctx.beginPath(); ctx.moveTo(sd * 0.74, -0.42); ctx.quadraticCurveTo(sd * 0.5, -0.5, sd * 0.42, -0.2); ctx.stroke(); });
+    ctx.globalAlpha = 1;
+    [-1, 1].forEach((sd) => shape(oval(sd * 0.62, -0.07, 0.24, 0.1), c.base));
+    [-1, 1].forEach((sd) => {
+      [[0.28, c.line], [0.21, c.base]].forEach(([w, col]) => {
+        ctx.strokeStyle = col; ctx.lineWidth = w;
+        ctx.beginPath(); ctx.moveTo(sd * 0.2, -0.8); ctx.lineTo(sd * 0.23, -0.14); ctx.stroke();
+      });
+      shape(oval(sd * 0.24, -0.08, 0.16, 0.095), c.base);
+      ctx.strokeStyle = c.shade; ctx.lineWidth = 0.025;
+      [-0.05, 0.05].forEach((o) => { ctx.beginPath(); ctx.moveTo(sd * 0.24 + o, -0.1); ctx.lineTo(sd * 0.24 + o, -0.03); ctx.stroke(); });
+    });
+    shape(oval(0, -1.02, 0.5, 0.62), grad(-1.64, -0.4, [[0, c.top], [1, c.base]]));
+    ctx.fillStyle = c.muzzle; ctx.globalAlpha = 0.35;
+    ctx.beginPath(); ctx.ellipse(0, -0.95, 0.26, 0.38, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // A rumbling tummy when it's hungry
+    const hungry = D.name && (D.sulkH || F < 0.3);
+    if (hungry) {
+      const a = still ? 0.6 : Math.max(0, Math.sin(t * 4));
+      ctx.strokeStyle = "rgba(255,240,226," + 0.75 * a + ")"; ctx.lineWidth = 0.03;
+      [-1, 1].forEach((sd) => {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) ctx.lineTo(sd * (0.9 + i * 0.035), -0.62 + (i % 2 ? -0.03 : 0.03));
+        ctx.stroke();
+      });
+    }
+
+    // Collar with a cherry tag
+    ctx.strokeStyle = "#d0304f"; ctx.lineWidth = 0.09;
+    ctx.beginPath(); ctx.moveTo(-0.38, -1.36); ctx.quadraticCurveTo(0, -1.18, 0.38, -1.36); ctx.stroke();
+    ctx.save();
+    ctx.translate(hx * 0.4, -1.27); ctx.rotate(wagA * 0.4 + dog.tilt * 0.5);
+    ctx.strokeStyle = "#7c0f31"; ctx.lineWidth = 0.025;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 0.07); ctx.stroke();
+    ctx.fillStyle = "#ff6b7d"; ctx.beginPath(); ctx.arc(0, 0.13, 0.07, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgba(255,240,226,.6)"; ctx.beginPath(); ctx.arc(-0.025, 0.105, 0.02, 0, TAU); ctx.fill();
+    ctx.restore();
+
+    // Head
+    ctx.save();
+    ctx.translate(hx, hy); ctx.rotate(dog.tilt);
+    ctx.scale(1 + 0.03 * dog.happy, 1 - 0.03 * dog.happy);
+    shape(() => {
+      ctx.moveTo(0, -0.5);
+      ctx.bezierCurveTo(0.4, -0.52, 0.62, -0.3, 0.6, 0.02);
+      ctx.bezierCurveTo(0.58, 0.32, 0.34, 0.5, 0, 0.5);
+      ctx.bezierCurveTo(-0.34, 0.5, -0.58, 0.32, -0.6, 0.02);
+      ctx.bezierCurveTo(-0.62, -0.3, -0.4, -0.52, 0, -0.5);
+    }, grad(-0.5, 0.5, [[0, c.top], [0.55, c.base], [1, c.base]]));
+
+    // Floppy ears: they fly out to the sides when it's upset
+    const earA = 0.04 + 0.42 * Math.max(dog.grump, dog.sad) + 0.1 * dog.happy + dog.ear * 0.3;
+    [-1, 1].forEach((sd) => {
+      ctx.save();
+      ctx.translate(sd * 0.44 + fx * 0.3, -0.3); ctx.rotate(-sd * earA); ctx.scale(sd, 1);
+      ctx.strokeStyle = c.line; ctx.lineWidth = 0.07; ctx.stroke(DOG_EAR);
+      ctx.fillStyle = c.ear; ctx.fill(DOG_EAR);
+      ctx.restore();
+    });
+
+    // Muzzle, puffed out when sulking or chewing
+    const puff = chewing ? 0.04 + 0.03 * Math.sin(t * 18) : 0.05 * dog.grump;
+    ctx.fillStyle = c.muzzle; ctx.globalAlpha = 0.92;
+    ctx.beginPath(); ctx.ellipse(fx * 1.2, 0.2, 0.3 + puff, 0.2 + puff * 0.5, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(255,120,130," + (0.22 + 0.3 * dog.happy + 0.25 * dog.grump) + ")";
+    [-1, 1].forEach((sd) => { ctx.beginPath(); ctx.ellipse(fx + sd * 0.37, 0.1, 0.09, 0.055, 0, 0, TAU); ctx.fill(); });
+
+    // Brows
+    ctx.fillStyle = c.top;
+    [-1, 1].forEach((sd) => { ctx.beginPath(); ctx.ellipse(fx + sd * 0.2, -0.27, 0.07, 0.035, -sd * (0.4 * dog.grump - 0.3 * dog.sad), 0, TAU); ctx.fill(); });
+    ctx.strokeStyle = ink; ctx.lineWidth = 0.04;
+    if (dog.grump > 0.05) {
+      ctx.globalAlpha = dog.grump;
+      [-1, 1].forEach((sd) => { ctx.beginPath(); ctx.moveTo(fx + sd * 0.33, -0.27); ctx.lineTo(fx + sd * 0.12, -0.19); ctx.stroke(); });
+    }
+    if (dog.sad > 0.05) {
+      ctx.globalAlpha = dog.sad * 0.7;
+      [-1, 1].forEach((sd) => { ctx.beginPath(); ctx.moveTo(fx + sd * 0.33, -0.2); ctx.lineTo(fx + sd * 0.13, -0.27); ctx.stroke(); });
+    }
+    ctx.globalAlpha = 1;
+
+    // Eyes: happy arcs, half-closed and cross, or big and round
+    const ey = -0.08, open = Math.abs(2 * dog.blink - 1);
+    const happyEyes = dog.happy > 0.55 && dog.grump < 0.45, grumpEyes = dog.grump >= 0.45;
+    [-1, 1].forEach((sd) => {
+      const x = fx + sd * 0.22;
+      ctx.fillStyle = ink; ctx.strokeStyle = ink;
+      if (happyEyes) {
+        ctx.lineWidth = 0.05;
+        ctx.beginPath(); ctx.arc(x, ey + 0.04, 0.075, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+      } else if (grumpEyes) {
+        ctx.beginPath(); ctx.ellipse(x + dog.lookX, ey + 0.01, 0.075, 0.07, 0, 0, Math.PI); ctx.fill();
+        ctx.lineWidth = 0.04;
+        ctx.beginPath(); ctx.moveTo(x - 0.1, ey + 0.01 + sd * 0.02); ctx.lineTo(x + 0.1, ey + 0.01 - sd * 0.02); ctx.stroke();
+      } else {
+        const rx = 0.072 + 0.02 * dog.sad, ry = (0.085 + 0.025 * dog.sad) * Math.max(0.08, open);
+        ctx.beginPath(); ctx.ellipse(x + dog.lookX, ey + dog.lookY, rx, ry, 0, 0, TAU); ctx.fill();
+        if (open > 0.5) {
+          ctx.fillStyle = "#fff8f0";
+          ctx.beginPath(); ctx.arc(x + dog.lookX - 0.022, ey + dog.lookY - 0.03, 0.026 + 0.008 * dog.sad, 0, TAU); ctx.fill();
+          if (dog.sad > 0.3) { ctx.beginPath(); ctx.arc(x + dog.lookX + 0.025, ey + dog.lookY + 0.03, 0.013, 0, TAU); ctx.fill(); }
+        }
+      }
+    });
+
+    // Nose, squished by a boop
+    const nx0 = fx * 1.3, ny0 = 0.1;
+    ctx.save();
+    ctx.translate(nx0, ny0); ctx.scale(1 + 0.25 * dog.boop, 1 - 0.25 * dog.boop);
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.moveTo(-0.12, -0.035); ctx.quadraticCurveTo(0, -0.1, 0.12, -0.035);
+    ctx.quadraticCurveTo(0.1, 0.06, 0, 0.07); ctx.quadraticCurveTo(-0.1, 0.06, -0.12, -0.035);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,240,226,.4)";
+    ctx.beginPath(); ctx.ellipse(-0.04, -0.035, 0.035, 0.017, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+
+    // Mouth
+    const my0 = ny0 + 0.07;
+    ctx.strokeStyle = ink; ctx.lineWidth = 0.035;
+    if (dog.mouthOpen > 0.08) {
+      const o = dog.mouthOpen;
+      ctx.fillStyle = "#5a1828";
+      ctx.beginPath(); ctx.ellipse(nx0, my0 + 0.08 + 0.03 * o, 0.09 + 0.02 * o, 0.02 + 0.08 * o, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ff8f96";
+      ctx.beginPath(); ctx.ellipse(nx0, my0 + 0.1 + 0.08 * o, 0.06, 0.02 + 0.03 * o, 0, 0, TAU); ctx.fill();
+    } else if (dog.grump > 0.45) {
+      ctx.beginPath(); ctx.moveTo(nx0, my0); ctx.lineTo(nx0, my0 + 0.06); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(nx0 - 0.1, my0 + 0.15); ctx.quadraticCurveTo(nx0, my0 + 0.04, nx0 + 0.1, my0 + 0.15); ctx.stroke();
+    } else {
+      const tongue = Math.max(dog.happy, D.name && dog.sad < 0.2 ? 0.35 : 0);
+      if (tongue > 0.05) {
+        ctx.fillStyle = "#ff8f96";
+        ctx.beginPath(); ctx.ellipse(nx0 + 0.015, my0 + 0.1 + 0.06 * tongue, 0.06, 0.04 + 0.06 * tongue, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = "#e8607a"; ctx.lineWidth = 0.02;
+        ctx.beginPath(); ctx.moveTo(nx0 + 0.015, my0 + 0.1); ctx.lineTo(nx0 + 0.015, my0 + 0.1 + 0.08 * tongue); ctx.stroke();
+        ctx.strokeStyle = ink; ctx.lineWidth = 0.035;
+      }
+      const smile = 0.05 + 0.04 * dog.happy - 0.04 * dog.sad;
+      ctx.beginPath(); ctx.moveTo(nx0, my0); ctx.lineTo(nx0, my0 + 0.07); ctx.stroke();
+      [-1, 1].forEach((sd) => {
+        ctx.beginPath(); ctx.moveTo(nx0, my0 + 0.07);
+        ctx.quadraticCurveTo(nx0 + sd * 0.05, my0 + 0.07 + smile, nx0 + sd * 0.13, my0 + 0.03); ctx.stroke();
+      });
+      if (hungry && !still) {
+        ctx.fillStyle = "rgba(190,220,255,.75)";
+        ctx.beginPath(); ctx.arc(nx0 + 0.14, my0 + 0.08 + ((t * 0.4) % 1) * 0.06, 0.025, 0, TAU); ctx.fill();
+      }
+    }
+
+    // A sulk you can see: an anger mark and a little grumbly cloud
+    if (dog.grump > 0.45) {
+      const a = Math.min(1, (dog.grump - 0.45) / 0.4), pulse = 1 + (still ? 0 : 0.12 * Math.sin(t * 7));
+      ctx.save();
+      ctx.translate(0.5, -0.46); ctx.scale(pulse, pulse);
+      ctx.strokeStyle = "#ff5470"; ctx.lineWidth = 0.04; ctx.globalAlpha = a;
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sy]) => {
+        ctx.beginPath(); ctx.moveTo(sx * 0.035, sy * 0.12); ctx.quadraticCurveTo(sx * 0.035, sy * 0.035, sx * 0.12, sy * 0.035); ctx.stroke();
+      });
+      ctx.restore();
+      ctx.save();
+      ctx.translate(-0.05, -0.86 + (still ? 0 : Math.sin(t * 2) * 0.03));
+      ctx.globalAlpha = a * 0.9;
+      ctx.fillStyle = "#8d8fb8";
+      ctx.beginPath();
+      [[-0.16, 0.02, 0.1], [0, -0.04, 0.13], [0.15, 0.02, 0.09]].forEach(([x, y, r]) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); });
+      ctx.moveTo(0.25, 0.05); ctx.ellipse(0, 0.05, 0.25, 0.06, 0, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = ink; ctx.lineWidth = 0.025;
+      ctx.beginPath();
+      for (let i = 0; i < 7; i++) ctx.lineTo(-0.1 + i * 0.035, i % 2 ? -0.03 : 0.02);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore(); // head
+    ctx.restore(); // dog
+
+    if (petted && dog.touch && !hand) glow(dog.touch.x, dog.touch.y, s * 0.45, "255,214,196", 0.22);
+    if (hand) drawHand(hand.x, hand.y, s);
+    if (petted && dog.touch && now > dog.nextHeart) { dog.nextHeart = now + 240; burst(1, dog.touch, 0.3); }
+    if (treatPos) drawBiscuit(treatPos.x, treatPos.y, s * 0.16, treatPos.spin);
+
+    for (let i = bits.length - 1; i >= 0; i--) {
+      const b = bits[i];
+      b.age += dt;
+      if (b.age > b.life) { bits.splice(i, 1); continue; }
+      const k = b.age / b.life;
+      b.vy += (b.g || 0) * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.kind === "crumb") {
+        ctx.globalAlpha = 1 - k; ctx.fillStyle = "#e9b27a";
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+      } else if (b.kind === "puff") {
+        ctx.fillStyle = "rgba(230,232,255," + 0.6 * (1 - k) + ")";
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (1 + k * 1.5), 0, TAU); ctx.fill();
+      } else glint(b.x, b.y, b.r * (1 - k * 0.5), 1 - k, "#fff0e2");
+    }
+
+    loveBar.style.transform = "scaleX(" + L + ")";
+    foodBar.style.transform = "scaleX(" + F + ")";
+
+    // When nothing has happened for a while, say how it's doing.
+    if (D.name && naming.hidden && now - dog.saidAt > 6000 && !petted && !chewing && !dog.treat) {
+      const key = D.sulkL && D.sulkH ? "both" : D.sulkL ? "lonely" : D.sulkH ? "hungry" : L < 0.3 ? "wantsPets" : F < 0.3 ? "wantsFood" : "ok";
+      if (key !== dog.status) { dog.status = key; dogSay(STATUS[key][0], STATUS[key][1]()); }
+      else if (key === "ok" && now - dog.saidAt > 24000) dogSay(pick("dogIdle", DOG_IDLE), "Usap kepalanya, atau kasih camilan.");
+    }
+  }
+
+  /* ---------- Every frame ---------- */
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.25));
+    last = now;
+    if (W && H) {
+      if (holding) {
+        const held = (now - holdStart) / 1000;
+        let step = holdStep;
+        while (HOLDING[step + 1] && held >= HOLDING[step + 1][0]) step++;
+        const ready = held >= HUG_SECONDS;
+        if (step >= 0 && (step !== holdStep || ready !== holdReady)) {
+          holdStep = step;
+          holdReady = ready;
+          say(HOLDING[step][1], ready ? "Bintangnya udah siap. Lepas kapan aja." : "Tahan terus.");
+        }
+      }
+      stepBreathing(dt);
+      const f = figure;
+      f.warm += ((holding ? 1 : 0) - f.warm) * (1 - Math.exp(-dt * (holding ? 0.55 : 0.9)));
+      f.calm += ((breathing ? 1 : 0) - f.calm) * (1 - Math.exp(-dt * 1.6));
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(backdrop, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      twinkles.forEach((s) => {
+        const a = motion.matches ? 0.8 : 0.6 + 0.4 * Math.sin(now / 1000 * s.speed + s.phase);
+        ctx.fillStyle = "rgba(" + s.tint + "," + a + ")";
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, TAU); ctx.fill();
+      });
+      for (let i = Math.max(0, saved.hugs - 400); i < saved.hugs; i++) {
+        if (newborn && newborn.index === i) continue;
+        const s = hugStar(i);
+        glow(s.x, s.y, s.s * 2.2, "255,170,150", 0.4);
+        glint(s.x, s.y, s.s, 1, "#ffd2bf");
+      }
+      if (f.calm > 0.01) { ctx.fillStyle = "rgba(6,10,26," + 0.5 * f.calm + ")"; ctx.fillRect(0, 0, W, H); }
+      ctx.globalCompositeOperation = "screen";
+      glow(f.middle.x, f.middle.y, Math.max(W, H) * 0.85, "214,62,84", 0.6 * f.warm);
+      ctx.globalCompositeOperation = "source-over";
+
+      if (dogMode) { drawPack(dt); drawDog(now, dt); }
+      else { drawFigure(now, dt); drawPack(dt); }
+      dogTick(now);
+
+      // The newest star flies up from the hug to its place in the sky.
+      if (newborn) {
+        newborn.age += dt;
+        const p = motion.matches ? 1 : Math.min(1, newborn.age / 1.5), end = hugStar(newborn.index);
+        for (let i = 0; i < 9; i++) {
+          const q = Math.max(0, p - i * 0.018), e = 1 - Math.pow(1 - q, 3);
+          const x = f.middle.x + (end.x - f.middle.x) * e + Math.sin(e * Math.PI) * 46, y = f.middle.y + (end.y - f.middle.y) * e;
+          glint(x, y, end.s + (1 - p) * 8 * (1 - i / 9), 1 - i / 9, "#ffd9c2");
+        }
+        if (p >= 1) newborn = null;
+      }
+      drawHearts(dt);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  paintSky();
+  const resized = new ResizeObserver(paintSky);
+  resized.observe(canvas);
+  resized.observe(stage);
+  requestAnimationFrame(frame);
+})();
+</script>
