@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0a1229">
 <title>Rahel's Sky</title>
 <link rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@500;700&family=Yeseva+One&display=swap">
+  href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito+Sans:wght@500;700&family=Yeseva+One&display=swap">
 <style>
   /* Layout: one screen. Words in the sky, two cherries on one stem in the middle, labradors running along the hill, buttons below. */
   :root {
@@ -428,6 +428,345 @@
     outline-offset: 3px;
   }
 
+  /* ---------- The letter: a little envelope in the corner that opens into a letter ---------- */
+  #envelope {
+    position: fixed;
+    z-index: 2;
+    top: max(.875rem, env(safe-area-inset-top, 0px));
+    right: max(.875rem, env(safe-area-inset-right, 0px));
+    width: 4rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: .3rem;
+    background: #f1dccb;
+    box-shadow: 0 .35rem 1rem rgb(0 0 0 / .45), 0 0 1.75rem rgb(255 190 180 / .22);
+    perspective: 12rem;
+    animation: bob 4.5s ease-in-out infinite;
+    transition: transform .15s;
+  }
+
+  #envelope span {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  #envelope .fold {
+    background: #f8e9dc;
+    clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+  }
+
+  #envelope .flap {
+    background: linear-gradient(#e8ceba, #dcbba3);
+    clip-path: polygon(0 0, 100% 0, 50% 60%);
+    transform-origin: 50% 0;
+    transition: transform .35s cubic-bezier(.3, .7, .4, 1);
+  }
+
+  #envelope .dot {
+    inset: auto;
+    left: 50%;
+    top: 60%;
+    width: .95rem;
+    height: .95rem;
+    margin: -.475rem 0 0 -.475rem;
+    border-radius: 50%;
+    background: var(--cherry);
+    box-shadow: 0 0 0 2px rgb(184 31 64 / .25);
+    transition: transform .35s cubic-bezier(.3, .7, .4, 1);
+  }
+
+  /* A soft red dot while there's a letter she hasn't read. */
+  #envelope.unread::after {
+    content: "";
+    position: absolute;
+    top: -.3rem;
+    right: -.3rem;
+    width: .65rem;
+    height: .65rem;
+    border-radius: 50%;
+    background: #ff6b7d;
+    box-shadow: 0 0 .5rem #ff6b7d;
+  }
+
+  #envelope.unread .dot {
+    animation: beat 1.6s ease-in-out infinite;
+  }
+
+  @media (hover: hover) {
+    #envelope:hover .flap {
+      transform: rotateX(55deg);
+    }
+
+    #envelope:hover .dot {
+      transform: translateY(-.65rem) scale(.85);
+    }
+  }
+
+  #envelope:active {
+    transform: scale(.93);
+  }
+
+  @keyframes bob {
+    50% {
+      translate: 0 -.2rem;
+    }
+  }
+
+  @keyframes beat {
+    0%, 32%, 100% {
+      scale: 1;
+    }
+
+    12% {
+      scale: 1.3;
+    }
+
+    22% {
+      scale: 1.12;
+    }
+  }
+
+  #letter {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+    border: 0;
+    background: transparent;
+    color: var(--cream);
+    overflow: hidden;
+  }
+
+  #letter[open] {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+  }
+
+  #letter::backdrop {
+    background: rgb(6 10 26 / .74);
+    backdrop-filter: blur(4px);
+    animation: fade .5s both;
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .env,
+  .paper {
+    grid-area: 1 / 1;
+  }
+
+  .env {
+    --w: min(84vw, 22rem, 70vh);
+    position: relative;
+    width: var(--w);
+    height: calc(var(--w) * .66);
+    margin-top: calc(var(--w) * .3);
+    perspective: 70rem;
+    transition: transform .7s cubic-bezier(.5, 0, .75, 0), opacity .45s .2s;
+    animation: arrive .7s cubic-bezier(.2, .9, .3, 1.15) backwards;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(2rem) scale(.85) rotate(-4deg);
+    }
+  }
+
+  .env>* {
+    position: absolute;
+  }
+
+  .env-back {
+    inset: 0;
+    border-radius: .6rem;
+    background: #c99f8a;
+    box-shadow: 0 1.5rem 3rem rgb(0 0 0 / .45);
+  }
+
+  .env-peek {
+    z-index: 2;
+    left: 6%;
+    right: 6%;
+    top: 5%;
+    height: 90%;
+    padding: 9% 9%;
+    border-radius: .35rem;
+    background: #fffaf3;
+    color: #8e1a36;
+    transition: transform .9s cubic-bezier(.2, .8, .3, 1);
+  }
+
+  .env-peek b {
+    display: block;
+    margin-bottom: .9rem;
+    font: 400 1.35rem/1 var(--display);
+  }
+
+  .env-peek i {
+    display: block;
+    height: .35rem;
+    margin-top: .6rem;
+    border-radius: 1rem;
+    background: rgb(90 45 60 / .14);
+  }
+
+  .env-peek i:nth-child(3) {
+    width: 86%;
+  }
+
+  .env-peek i:nth-child(5) {
+    width: 62%;
+  }
+
+  .env-pocket {
+    z-index: 3;
+    inset: 0;
+    border-radius: .6rem;
+    background: #f1dccb;
+    clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .env-pocket::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #f8e9dc;
+    clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+  }
+
+  .env-to {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12%;
+    text-align: center;
+    font: 600 clamp(1.4rem, 6vw, 1.8rem)/1 "Caveat", cursive;
+    color: #7a3a4c;
+  }
+
+  .env-flap {
+    z-index: 4;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56%;
+    border-radius: .6rem .6rem 0 0;
+    background: linear-gradient(#ead0bc, #ddbca5);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: 50% 0;
+    transition: transform .7s cubic-bezier(.4, 0, .2, 1), z-index 0s .3s;
+  }
+
+  .env-seal {
+    z-index: 5;
+    left: 50%;
+    top: 56%;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -1.375rem 0 0 -1.375rem;
+    filter: drop-shadow(0 .2rem .3rem rgb(0 0 0 / .3));
+    transition: transform .35s, opacity .35s;
+  }
+
+  /* Opening, in three steps: the seal and flap, the letter sliding out, then the letter on its own. */
+  .open .env-seal {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+
+  .open .env-flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+  }
+
+  .out .env-peek {
+    transform: translateY(-62%);
+  }
+
+  .read .env {
+    transform: translateY(45vh) rotate(4deg);
+    opacity: 0;
+  }
+
+  .paper {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 30rem);
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.75rem clamp(1.25rem, 6vw, 2.25rem) 1.5rem;
+    border-radius: .75rem;
+    background: radial-gradient(circle at 15% 0%, #fffdf9, #fbf0e3);
+    color: #4a2633;
+    box-shadow: 0 2rem 4rem rgb(0 0 0 / .5);
+    opacity: 0;
+    transform: translateY(3rem) scale(.9);
+    pointer-events: none;
+    transition: opacity .6s, transform .8s cubic-bezier(.2, .8, .3, 1);
+  }
+
+  .paper:focus {
+    outline: none;
+  }
+
+  .read .paper {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .paper h2 {
+    margin: 0 0 .875rem;
+    font: 400 1.9rem/1.1 var(--display);
+    color: #8e1a36;
+  }
+
+  .paper p {
+    margin: 0 0 .75rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .read .paper p {
+    animation: rise .6s cubic-bezier(.2, .8, .3, 1) both;
+    animation-delay: calc(.35s + var(--i, 0) * .14s);
+  }
+
+  .paper .sign {
+    margin: 1.1rem 0 1.25rem;
+    text-align: right;
+  }
+
+  .sign span {
+    display: block;
+    font-size: .95rem;
+    color: #7d5a63;
+  }
+
+  .sign b {
+    font: 600 2.1rem/1 "Caveat", cursive;
+    color: #8e1a36;
+  }
+
+  .paper .pill {
+    display: block;
+    margin: 0 auto;
+  }
+
   .vh {
     position: absolute;
     width: 1px;
@@ -516,10 +855,47 @@
     .pill:active {
       transform: none;
     }
+
+    #envelope,
+    #envelope .dot,
+    #letter::backdrop,
+    .env,
+    .read .paper p {
+      animation: none;
+    }
+
+    #envelope span,
+    .env,
+    .env>*,
+    .paper {
+      transition: none;
+    }
   }
 </style>
 
 <canvas id="sky" aria-hidden="true"></canvas>
+<button id="envelope" type="button" aria-label="Surat buat kamu" aria-haspopup="dialog">
+  <span class="fold"></span><span class="flap"></span><span class="dot"></span>
+</button>
+<dialog id="letter" aria-labelledby="letterTo">
+  <div class="env" aria-hidden="true">
+    <div class="env-back"></div>
+    <div class="env-peek"><b>Rahel,</b><i></i><i></i><i></i><i></i></div>
+    <div class="env-pocket"><span class="env-to">Buat Rahel</span></div>
+    <div class="env-flap"></div>
+    <svg class="env-seal" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="#b81f40" />
+      <circle cx="20" cy="20" r="14.5" fill="none" stroke="#e0566f" stroke-width="1.2" opacity=".7" />
+      <path d="M20 28.5s-8.5-5.2-8.5-10.6c0-2.9 2.1-4.9 4.6-4.9 1.7 0 3.1.9 3.9 2.3.8-1.4 2.2-2.3 3.9-2.3 2.5 0 4.6 2 4.6 4.9 0 5.4-8.5 10.6-8.5 10.6z" fill="#fff0e2" />
+    </svg>
+  </div>
+  <article class="paper" id="paper" tabindex="-1" autofocus>
+    <h2 id="letterTo"></h2>
+    <div id="letterBody"></div>
+    <p class="sign" id="letterSign"><span></span><b></b></p>
+    <button class="pill" id="closeLetter" type="button">Udah aku baca</button>
+  </article>
+</dialog>
 <main lang="id">
   <section class="words" aria-live="polite">
     <h1 id="say">Sini, Rahel.</h1>
@@ -666,6 +1042,22 @@
     "Semoga kamu baik-baik aja. Kalau nggak, aku di sini.",
   ];
 
+  // The letter in the envelope (top right corner). Each line in "paragraphs" is one paragraph.
+  // Change any of it and the envelope gets its "unread" dot back.
+  const LETTER = {
+    to: "Rahel,",
+    paragraphs: [
+      "Aku minta maaf.",
+      "Bukan maaf yang asal biar cepet baikan. Aku tahu aku udah bikin kamu sedih, dan itu salahku. Bukan salah kamu, bukan salah keadaan.",
+      "Aku nggak mau cari alasan. Aku cuma mau ngerti apa yang kamu rasain. Kalau kamu mau cerita, aku dengerin sampai selesai. Nggak motong, nggak ngebela diri.",
+      "Aku bakal berusaha lebih baik, dan bukan cuma lewat kata-kata. Kamu bakal lihat dari yang aku lakuin.",
+      "Kamu nggak harus maafin aku sekarang. Kalau masih kesel, nggak apa-apa. Ambil waktu sebanyak yang kamu butuh. Aku tetap di sini.",
+      "Kamu terlalu berharga buat aku sakitin. Maaf ya, Rahel.",
+    ],
+    signoff: "Yang sayang kamu,",
+    name: "Nathan",
+  };
+
   /* ---------- The dog. "{name}" turns into the name she gives it. ---------- */
 
   // Minutes, starting from fully happy, before the dog starts to sulk
@@ -752,12 +1144,13 @@
     /* ---------- What the sky remembers on this device ---------- */
     const KEY = "cherrys-sky";
     const born = Date.now();
-    const saved = { hugs: 0, notes: {}, wishes: 0, bags: {}, dog: { name: "", coat: "yellow", love: 1, lovedAt: born, food: 1, fedAt: born, sulkL: false, sulkH: false } };
+    const saved = { hugs: 0, notes: {}, wishes: 0, bags: {}, letter: "", dog: { name: "", coat: "yellow", love: 1, lovedAt: born, food: 1, fedAt: born, sulkL: false, sulkH: false } };
     try {
       const old = JSON.parse(localStorage.getItem(KEY)) || {};
       if (Number.isInteger(old.hugs) && old.hugs > 0) saved.hugs = old.hugs;
       if (old.bags && typeof old.bags === "object") saved.bags = old.bags;
       if (Number.isInteger(old.wishes) && old.wishes > 0) saved.wishes = old.wishes;
+      if (typeof old.letter === "string") saved.letter = old.letter.slice(0, 20);
       // Each star remembers when it was made and what it said: { "starIndex": [time, words] }
       if (old.notes && typeof old.notes === "object") {
         Object.keys(old.notes).forEach((k) => {
@@ -911,6 +1304,7 @@
       breathKey = "";
       hugUntil = 0;
       hugBtn.parentElement.classList.add("quiet");
+      envBtn.hidden = true;
       breatheBtn.textContent = "Udahan dulu";
       say("Cari posisi nyaman.", "Satu menit aja. Ikutin cerinya.");
       if (navigator.wakeLock) {
@@ -920,12 +1314,64 @@
     function stopBreathing(finished) {
       breathing = false;
       hugBtn.parentElement.classList.remove("quiet");
+      envBtn.hidden = false;
       breatheBtn.textContent = "Napas bareng aku";
       if (lock) { lock.release().catch(() => { }); lock = null; }
       if (finished) say("Udah mendingan?", "Kalau belum, sini peluk lagi.");
       else say("Segitu juga oke.", "Mau peluk?");
     }
     breatheBtn.addEventListener("click", () => (breathing ? stopBreathing(false) : startBreathing()));
+
+    /* ---------- The letter ---------- */
+    const envBtn = $("envelope"), letter = $("letter"), paper = $("paper");
+    // A short fingerprint of the letter, so a rewritten letter shows as unread again.
+    let letterKey = 0;
+    for (const ch of JSON.stringify(LETTER)) letterKey = (letterKey * 31 + ch.charCodeAt(0)) | 0;
+    letterKey = String(letterKey);
+    $("letterTo").textContent = LETTER.to;
+    LETTER.paragraphs.forEach((text, i) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      p.style.setProperty("--i", i);
+      $("letterBody").append(p);
+    });
+    const sign = $("letterSign");
+    sign.style.setProperty("--i", LETTER.paragraphs.length);
+    sign.querySelector("span").textContent = LETTER.signoff;
+    sign.querySelector("b").textContent = LETTER.name;
+    if (saved.letter !== letterKey) {
+      envBtn.classList.add("unread");
+      asideEl.textContent = "Ada surat buat kamu di pojok kanan atas.";
+    }
+
+    let letterTimers = [];
+    function openLetter() {
+      if (breathing || letter.open) return;
+      release();
+      flush();
+      saved.letter = letterKey;
+      persist();
+      envBtn.classList.remove("unread");
+      letter.classList.remove("open", "out", "read");
+      paper.scrollTop = 0;
+      letter.showModal();
+      paper.focus({ preventScroll: true });
+      // The seal pops and the flap opens, the letter slides out, then it comes to her.
+      if (motion.matches) letter.classList.add("open", "out", "read");
+      else letterTimers = [["open", 450], ["out", 1100], ["read", 2000]].map(([step, ms]) => setTimeout(() => letter.classList.add(step), ms));
+    }
+    envBtn.addEventListener("click", openLetter);
+    $("closeLetter").addEventListener("click", () => letter.close());
+    // Tapping the dark around the letter closes it too, once it's open.
+    letter.addEventListener("click", (e) => { if (e.target === letter && letter.classList.contains("read")) letter.close(); });
+    letter.addEventListener("close", () => {
+      letterTimers.forEach(clearTimeout);
+      letterTimers = [];
+      letter.classList.remove("open", "out", "read");
+      say("Makasih udah baca.", "Aku masih di sini, kapan pun kamu siap.");
+      if (dogMode) dog.saidAt = performance.now();
+      envBtn.focus();
+    });
 
     function stepBreathing(dt) {
       let target = 1;
@@ -1551,7 +1997,7 @@
 
     document.addEventListener("pointerdown", (e) => {
       if (!dogMode || !D.name || !naming.hidden || e.button !== 0) return;
-      if (e.target.closest("button, input, label, form")) return;
+      if (e.target.closest("button, input, label, form, dialog")) return;
       const part = dogHit(e.clientX, e.clientY);
       if (!part) return;
       stroke = { id: e.pointerId, x: e.clientX, y: e.clientY, travel: 0, t0: performance.now(), part };
@@ -1666,7 +2112,7 @@
       dog.autoPetUntil = now + 1700;
     });
     document.addEventListener("keydown", (e) => {
-      if (!dogMode || e.key !== "Escape") return;
+      if (!dogMode || e.key !== "Escape" || letter.open) return;
       if (!naming.hidden && D.name) cancelName.click();
       else closeDog();
     });
@@ -2079,7 +2525,7 @@
       ring(s.x, s.y, s.s * 5, "255,210,190");
       if (dogMode) dog.saidAt = performance.now();
     }
-    const skyTarget = (e) => !e.target.closest("button, input, label, form") && !(dogMode && dogHit(e.clientX, e.clientY));
+    const skyTarget = (e) => !e.target.closest("button, input, label, form, dialog") && !(dogMode && dogHit(e.clientX, e.clientY));
     document.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || holding || breathing || !skyTarget(e)) return;
       const shot = shooterAt(e.clientX, e.clientY);
