@@ -189,7 +189,9 @@
   }
 
   @keyframes shine {
-    70%, 100% {
+
+    70%,
+    100% {
       transform: translateX(100%);
     }
   }
@@ -516,7 +518,10 @@
   }
 
   @keyframes beat {
-    0%, 32%, 100% {
+
+    0%,
+    32%,
+    100% {
       scale: 1;
     }
 
@@ -706,6 +711,7 @@
     width: min(100%, 30rem);
     max-height: calc(100vh - 2rem);
     max-height: calc(100dvh - 2rem);
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 1.75rem clamp(1.25rem, 6vw, 2.25rem) 1.5rem;
@@ -762,9 +768,114 @@
     color: #8e1a36;
   }
 
+  /* ---------- Forgive me? Yes, or a "no" that runs away ---------- */
+  .answer {
+    display: grid;
+    justify-items: center;
+    gap: .875rem;
+    padding-bottom: .25rem;
+  }
+
+  .paper .ask-sorry {
+    margin: 0;
+    font: 400 1.3rem/1.2 var(--display);
+    color: #8e1a36;
+    text-align: center;
+  }
+
+  .paper #answeredNote {
+    margin: 0;
+    text-align: center;
+  }
+
   .paper .pill {
-    display: block;
-    margin: 0 auto;
+    transition: background-color .25s, transform .15s, scale .35s cubic-bezier(.3, 1.5, .5, 1);
+  }
+
+  .dodge {
+    min-height: 3.25rem;
+    padding: .75rem 1.5rem;
+    border: 0;
+    background: #4a2633;
+    white-space: nowrap;
+  }
+
+  .dodge.loose {
+    position: fixed;
+    z-index: 3;
+    margin: 0;
+    box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .45);
+    transition: left .4s cubic-bezier(.3, 1.35, .5, 1), top .4s cubic-bezier(.3, 1.35, .5, 1), scale .3s, opacity .3s;
+  }
+
+  .yay-card {
+    grid-area: 1 / 1;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .yay .yay-card {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .4s .3s;
+  }
+
+  .yay-heart {
+    width: min(9rem, 40vw);
+    filter: drop-shadow(0 0 2rem rgb(208 48 79 / .8));
+  }
+
+  .yay .yay-heart {
+    animation: pop .8s .3s cubic-bezier(.2, .9, .3, 1.5) backwards, beat 1.3s 1.2s ease-in-out infinite;
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0) rotate(-25deg);
+    }
+  }
+
+  .yay-card h2 {
+    margin: .5rem 0 0;
+    font: 400 clamp(2rem, 8vw, 2.8rem)/1.1 var(--display);
+  }
+
+  .yay-card p {
+    margin: 0;
+    max-width: 28ch;
+    color: var(--cream-soft);
+  }
+
+  .yay .yay-card h2 {
+    animation: rise .6s .75s cubic-bezier(.2, .8, .3, 1) both;
+  }
+
+  .yay .yay-card p {
+    animation: rise .6s .95s cubic-bezier(.2, .8, .3, 1) both;
+  }
+
+  /* The letter steps back so the heart has the stage. */
+  .yay .paper {
+    opacity: 0;
+    transform: scale(.85) translateY(-1rem);
+    pointer-events: none;
+    transition: opacity .45s, transform .6s;
+  }
+
+  .confetti {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    width: 1.25rem;
+    height: 1.25rem;
+    pointer-events: none;
   }
 
   .vh {
@@ -864,10 +975,19 @@
       animation: none;
     }
 
+    .yay-heart,
+    .yay .yay-heart,
+    .yay .yay-card h2,
+    .yay .yay-card p {
+      animation: none;
+    }
+
     #envelope span,
     .env,
     .env>*,
-    .paper {
+    .paper,
+    .yay .paper,
+    .dodge.loose {
       transition: none;
     }
   }
@@ -886,15 +1006,35 @@
     <svg class="env-seal" viewBox="0 0 40 40">
       <circle cx="20" cy="20" r="18" fill="#b81f40" />
       <circle cx="20" cy="20" r="14.5" fill="none" stroke="#e0566f" stroke-width="1.2" opacity=".7" />
-      <path d="M20 28.5s-8.5-5.2-8.5-10.6c0-2.9 2.1-4.9 4.6-4.9 1.7 0 3.1.9 3.9 2.3.8-1.4 2.2-2.3 3.9-2.3 2.5 0 4.6 2 4.6 4.9 0 5.4-8.5 10.6-8.5 10.6z" fill="#fff0e2" />
+      <path
+        d="M20 28.5s-8.5-5.2-8.5-10.6c0-2.9 2.1-4.9 4.6-4.9 1.7 0 3.1.9 3.9 2.3.8-1.4 2.2-2.3 3.9-2.3 2.5 0 4.6 2 4.6 4.9 0 5.4-8.5 10.6-8.5 10.6z"
+        fill="#fff0e2" />
     </svg>
   </div>
   <article class="paper" id="paper" tabindex="-1" autofocus>
     <h2 id="letterTo"></h2>
     <div id="letterBody"></div>
     <p class="sign" id="letterSign"><span></span><b></b></p>
-    <button class="pill" id="closeLetter" type="button">Udah aku baca</button>
+    <div class="answer" id="answer">
+      <p class="ask-sorry" id="askSorry"></p>
+      <div class="row" id="answerRow">
+        <button class="pill" id="yes" type="button"></button>
+        <button class="dodge" id="no" type="button"></button>
+      </div>
+    </div>
+    <div class="answer" id="answered" hidden>
+      <p id="answeredNote"></p>
+      <button class="pill" id="closeLetter" type="button">Tutup</button>
+    </div>
   </article>
+  <div class="yay-card" aria-live="polite">
+    <svg class="yay-heart" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#d0304f"
+        d="M12 21s-7.5-4.6-7.5-10.2C4.5 7.9 6.6 6 9 6c1.3 0 2.4.6 3 1.6.6-1 1.7-1.6 3-1.6 2.4 0 4.5 1.9 4.5 4.8C19.5 16.4 12 21 12 21z" />
+    </svg>
+    <h2 id="yayTitle"></h2>
+    <p id="yayLine"></p>
+  </div>
 </dialog>
 <main lang="id">
   <section class="words" aria-live="polite">
@@ -1048,14 +1188,29 @@
     to: "Rahel,",
     paragraphs: [
       "Aku minta maaf.",
-      "Bukan maaf yang asal biar cepet baikan. Aku tahu aku udah bikin kamu sedih, dan itu salahku. Bukan salah kamu, bukan salah keadaan.",
-      "Aku nggak mau cari alasan. Aku cuma mau ngerti apa yang kamu rasain. Kalau kamu mau cerita, aku dengerin sampai selesai. Nggak motong, nggak ngebela diri.",
-      "Aku bakal berusaha lebih baik, dan bukan cuma lewat kata-kata. Kamu bakal lihat dari yang aku lakuin.",
-      "Kamu nggak harus maafin aku sekarang. Kalau masih kesel, nggak apa-apa. Ambil waktu sebanyak yang kamu butuh. Aku tetap di sini.",
-      "Kamu terlalu berharga buat aku sakitin. Maaf ya, Rahel.",
+      "Aku paham perbuatanku kemaren bikin kamu kesel. Dan aku juga paham kamu sedih. Aku nyesel banget.",
+      "Kamu lagi capek capeknya kerja tapi aku ninggalin tidur begitu aja. Dan juga aku gak peka banget",
+      "Aku sadar aku masih banyak kekurangan. Tapi aku akan berusaha jadi lebih baik lagi.",
+      "I miss you",
     ],
-    signoff: "Yang sayang kamu,",
+    signoff: "From,",
     name: "Nathan",
+  };
+
+  // The two buttons at the bottom of the letter. The "no" one runs away.
+  const SORRY = {
+    question: "Jadi... aku dimaafin nggak?",
+    yes: "Aku maafin kamu",
+    no: "Belum",
+    // What the "no" button says each time it runs away
+    runaway: ["Eits!", "Nggak kena", "Yakin?", "Coba lagi", "Hehe", "Pliss?", "Lewat sini", "Maafin aja"],
+    // The big heart after she says yes
+    thanks: "Makasih, Rahel.",
+    thanksLine: "Aku sayang kamu. Janji aku bakal lebih baik.",
+    // Back in the sky afterwards
+    sky: ["Aku dimaafin!", "Sini, peluk dulu."],
+    // If she opens the letter again later
+    already: "Kamu udah maafin aku. Makasih, Rahel.",
   };
 
   /* ---------- The dog. "{name}" turns into the name she gives it. ---------- */
@@ -1073,12 +1228,11 @@
 
   // While she pets it
   const DOG_PETS = [
-    "{name} merem keenakan.",
     "Ekornya nggak bisa berhenti.",
+    "Prikitiw.",
     "{name} nyender ke tanganmu.",
     "Bulunya lembut banget.",
-    "{name} sayang kamu.",
-    "Dikit lagi, katanya.",
+    "{name} cinta kamu.",
     "Kepalanya anget.",
   ];
 
@@ -1095,7 +1249,6 @@
     "Hap! Ketangkep.",
     "Nyam. Habis sedetik.",
     "Kriuk, kriuk.",
-    "{name} jilat-jilat bibir.",
     "Enak, katanya.",
   ];
 
@@ -1144,13 +1297,14 @@
     /* ---------- What the sky remembers on this device ---------- */
     const KEY = "cherrys-sky";
     const born = Date.now();
-    const saved = { hugs: 0, notes: {}, wishes: 0, bags: {}, letter: "", dog: { name: "", coat: "yellow", love: 1, lovedAt: born, food: 1, fedAt: born, sulkL: false, sulkH: false } };
+    const saved = { hugs: 0, notes: {}, wishes: 0, bags: {}, letter: "", forgiven: "", dog: { name: "", coat: "yellow", love: 1, lovedAt: born, food: 1, fedAt: born, sulkL: false, sulkH: false } };
     try {
       const old = JSON.parse(localStorage.getItem(KEY)) || {};
       if (Number.isInteger(old.hugs) && old.hugs > 0) saved.hugs = old.hugs;
       if (old.bags && typeof old.bags === "object") saved.bags = old.bags;
       if (Number.isInteger(old.wishes) && old.wishes > 0) saved.wishes = old.wishes;
       if (typeof old.letter === "string") saved.letter = old.letter.slice(0, 20);
+      if (typeof old.forgiven === "string") saved.forgiven = old.forgiven.slice(0, 20);
       // Each star remembers when it was made and what it said: { "starIndex": [time, words] }
       if (old.notes && typeof old.notes === "object") {
         Object.keys(old.notes).forEach((k) => {
@@ -1324,9 +1478,9 @@
 
     /* ---------- The letter ---------- */
     const envBtn = $("envelope"), letter = $("letter"), paper = $("paper");
-    // A short fingerprint of the letter, so a rewritten letter shows as unread again.
+    // A short fingerprint of the letter, so a rewritten letter shows as unread (and unforgiven) again.
     let letterKey = 0;
-    for (const ch of JSON.stringify(LETTER)) letterKey = (letterKey * 31 + ch.charCodeAt(0)) | 0;
+    for (const ch of JSON.stringify([LETTER, SORRY])) letterKey = (letterKey * 31 + ch.charCodeAt(0)) | 0;
     letterKey = String(letterKey);
     $("letterTo").textContent = LETTER.to;
     LETTER.paragraphs.forEach((text, i) => {
@@ -1339,20 +1493,41 @@
     sign.style.setProperty("--i", LETTER.paragraphs.length);
     sign.querySelector("span").textContent = LETTER.signoff;
     sign.querySelector("b").textContent = LETTER.name;
-    if (saved.letter !== letterKey) {
-      envBtn.classList.add("unread");
-      asideEl.textContent = "Ada surat buat kamu di pojok kanan atas.";
-    }
+    const yesBtn = $("yes"), noBtn = $("no"), answerRow = $("answerRow");
+    $("askSorry").textContent = SORRY.question;
+    yesBtn.textContent = SORRY.yes;
+    $("answeredNote").textContent = SORRY.already;
+    $("yayTitle").textContent = SORRY.thanks;
+    $("yayLine").textContent = SORRY.thanksLine;
+    $("askSorry").style.setProperty("--i", LETTER.paragraphs.length + 1);
+    $("answeredNote").style.setProperty("--i", LETTER.paragraphs.length + 1);
+    // The red dot stays until she forgives; the nudge under the greeting only until she's read it.
+    const forgiven = () => saved.forgiven === letterKey;
+    envBtn.classList.toggle("unread", !forgiven());
+    if (saved.letter !== letterKey) asideEl.textContent = "Ada surat buat kamu di pojok kanan atas.";
 
-    let letterTimers = [];
+    let letterTimers = [], yayTimer = 0, forgiving = false, dodges = 0, dodgedAt = -1e4;
+    let pointer = { x: innerWidth / 2, y: innerHeight / 2 };
+    function resetAnswer() {
+      clearTimeout(yayTimer);
+      forgiving = false;
+      dodges = 0;
+      answerRow.append(noBtn); // back into the letter, if it ran off last time
+      noBtn.classList.remove("loose");
+      noBtn.removeAttribute("style");
+      noBtn.textContent = SORRY.no;
+      yesBtn.style.scale = "";
+      $("answer").hidden = forgiven();
+      $("answered").hidden = !forgiven();
+    }
     function openLetter() {
       if (breathing || letter.open) return;
       release();
       flush();
       saved.letter = letterKey;
       persist();
-      envBtn.classList.remove("unread");
-      letter.classList.remove("open", "out", "read");
+      resetAnswer();
+      letter.classList.remove("open", "out", "read", "yay");
       paper.scrollTop = 0;
       letter.showModal();
       paper.focus({ preventScroll: true });
@@ -1362,13 +1537,103 @@
     }
     envBtn.addEventListener("click", openLetter);
     $("closeLetter").addEventListener("click", () => letter.close());
-    // Tapping the dark around the letter closes it too, once it's open.
-    letter.addEventListener("click", (e) => { if (e.target === letter && letter.classList.contains("read")) letter.close(); });
+    // Tapping the dark around the letter closes it too, once it's open
+    // (but not the stray click left over when "no" jumps out from under her finger).
+    letter.addEventListener("click", (e) => {
+      if (e.target === letter && letter.classList.contains("read") && !forgiving && performance.now() - dodgedAt > 700) letter.close();
+    });
+
+    // "No" runs away: lifted out of the letter, it jumps somewhere on screen away from her finger,
+    // says something new, and shrinks a little while "yes" grows.
+    letter.addEventListener("pointermove", (e) => { pointer = { x: e.clientX, y: e.clientY }; });
+    function dodge(e) {
+      if (forgiving) return;
+      if (e) {
+        e.preventDefault();
+        if (e.clientX || e.clientY) pointer = { x: e.clientX, y: e.clientY };
+      }
+      if (performance.now() - dodgedAt < 300) return; // still mid-jump from this same try
+      dodgedAt = performance.now();
+      if (!noBtn.classList.contains("loose")) {
+        const r = noBtn.getBoundingClientRect();
+        letter.append(noBtn);
+        noBtn.classList.add("loose");
+        noBtn.style.left = r.left + "px";
+        noBtn.style.top = r.top + "px";
+        noBtn.getBoundingClientRect(); // start the jump from where it was
+      }
+      dodges++;
+      noBtn.textContent = SORRY.runaway[(dodges - 1) % SORRY.runaway.length];
+      noBtn.style.scale = Math.max(0.6, 1 - dodges * 0.05);
+      yesBtn.style.scale = Math.min(1.2, 1 + dodges * 0.04);
+      const w = noBtn.offsetWidth, h = noBtn.offsetHeight, yes = yesBtn.getBoundingClientRect(), pad = 14;
+      const far = Math.min(innerWidth, innerHeight) * 0.45;
+      let best = null, bestD = -1;
+      for (let i = 0; i < 40; i++) {
+        const x = pad + Math.random() * Math.max(0, innerWidth - w - pad * 2), y = pad + Math.random() * Math.max(0, innerHeight - h - pad * 2);
+        if (x < yes.right + pad && x + w > yes.left - pad && y < yes.bottom + pad && y + h > yes.top - pad) continue; // never hide "yes"
+        const d = Math.hypot(x + w / 2 - pointer.x, y + h / 2 - pointer.y);
+        if (d > bestD) { best = [x, y]; bestD = d; }
+        if (d > far) break;
+      }
+      if (best) { noBtn.style.left = best[0] + "px"; noBtn.style.top = best[1] + "px"; }
+      buzz(8);
+    }
+    noBtn.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") dodge(e); });
+    noBtn.addEventListener("pointerdown", dodge);
+    noBtn.addEventListener("click", dodge);
+    noBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") dodge(e); });
+
+    // "Yes": hearts burst out of the button, the letter steps back, a big heart beats, then the sky celebrates.
+    const HEART = "M12 21s-7.5-4.6-7.5-10.2C4.5 7.9 6.6 6 9 6c1.3 0 2.4.6 3 1.6.6-1 1.7-1.6 3-1.6 2.4 0 4.5 1.9 4.5 4.8C19.5 16.4 12 21 12 21z";
+    function confetti(x, y) {
+      const colors = ["#d0304f", "#ff8f96", "#ffd2bf", "#f2c27e", "#b81f40", "#fff0e2"];
+      for (let i = 0; i < 40; i++) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("class", "confetti");
+        svg.innerHTML = '<path fill="' + colors[i % colors.length] + '" d="' + HEART + '"/>';
+        letter.append(svg);
+        const a = Math.random() * TAU, v = 120 + Math.random() * Math.min(innerWidth, innerHeight) * 0.55;
+        const dx = Math.cos(a) * v, dy = Math.sin(a) * v - 80, spin = (Math.random() - 0.5) * 540, s = 0.6 + Math.random() * 0.9;
+        const at = (tx, ty, sc, r) => "translate(" + (x - 10 + tx) + "px," + (y - 10 + ty) + "px) scale(" + sc + ") rotate(" + r + "deg)";
+        svg.animate([
+          { transform: at(0, 0, 0.2, 0), opacity: 1 },
+          { transform: at(dx, dy, s, spin * 0.6), opacity: 1, offset: 0.45 },
+          { transform: at(dx * 1.15, dy + 260, s * 0.9, spin), opacity: 0 },
+        ], { duration: 1600 + Math.random() * 900, easing: "cubic-bezier(.2,.7,.4,1)" }).finished.then(() => svg.remove(), () => svg.remove());
+      }
+    }
+    yesBtn.addEventListener("click", () => {
+      if (forgiving) return;
+      forgiving = true;
+      saved.forgiven = letterKey;
+      persist();
+      envBtn.classList.remove("unread");
+      noBtn.style.opacity = "0";
+      noBtn.style.scale = "0";
+      const r = yesBtn.getBoundingClientRect();
+      if (!motion.matches) confetti(r.left + r.width / 2, r.top + r.height / 2);
+      letter.classList.add("yay");
+      buzz([30, 60, 30, 60, 30]);
+      yayTimer = setTimeout(() => letter.close(), 3400);
+    });
+
     letter.addEventListener("close", () => {
       letterTimers.forEach(clearTimeout);
       letterTimers = [];
-      letter.classList.remove("open", "out", "read");
-      say("Makasih udah baca.", "Aku masih di sini, kapan pun kamu siap.");
+      clearTimeout(yayTimer);
+      letter.classList.remove("open", "out", "read", "yay");
+      letter.querySelectorAll(".confetti").forEach((c) => c.remove());
+      if (forgiving) {
+        // The cherries hug, hearts burst, and a little meteor shower.
+        say(SORRY.sky[0], SORRY.sky[1], true);
+        hugUntil = performance.now() + 3800;
+        burst(60);
+        ring(figure.middle.x, figure.middle.y, Math.min(W, H) * 0.35, "255,200,190");
+        for (let i = 0; i < 9; i++) shoot(false, 0.4 + i * 0.25);
+        forgiving = false;
+      } else say("Makasih udah baca.", "Aku masih di sini, kapan pun kamu siap.");
       if (dogMode) dog.saidAt = performance.now();
       envBtn.focus();
     });
